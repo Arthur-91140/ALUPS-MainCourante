@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Paramètres{% endblock %}
+{% block content %}
+<div class="admin-barre"><h1><i class="bi bi-gear"></i> Paramètres</h1></div>
+<form method="post" class="section formulaire-admin">
+    <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+    <div class="fsec"><i class="bi bi-building"></i> En-tête des documents</div>
+    <div class="fgrid">
+        <div class="field"><label class="label" for="cd">CD</label><input class="input" name="cd" id="cd" value="{{ p.cd }}"></div>
+        <div class="field"><label class="label" for="association">Association</label><input class="input" name="association" id="association" value="{{ p.association }}"></div>
+    </div>
+    <div class="fsec mt"><i class="bi bi-ui-checks"></i> Boutons rapides (une ligne par bouton)</div>
+    <div class="fgrid">
+        <div class="field"><label class="label" for="motifs">Motifs de prise en charge</label>
+            <textarea class="textarea" name="motifs" id="motifs" rows="14">{{ p.motifs|join('\n') }}</textarea></div>
+        <div class="field"><label class="label" for="gestes">Gestes effectués</label>
+            <textarea class="textarea" name="gestes" id="gestes" rows="14">{{ p.gestes|join('\n') }}</textarea>
+            <div class="aide">Un geste contenant « DAE » coche « Utilisation DAE : Oui » dans la synthèse.</div></div>
+    </div>
+    <div class="field"><label class="label" for="evenements">Événements horodatés en un clic</label>
+        <textarea class="textarea" name="evenements" id="evenements" rows="8">{{ p.evenements|join('\n') }}</textarea></div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+</form>
+<section class="section">
+    <div class="fsec"><i class="bi bi-arrow-left-right"></i> Liaison ALUPS-OPE</div>
+    <p class="petit">Dernière réception du référentiel : {{ ref.maj_le[:10]|date_fr if ref.maj_le else 'jamais' }}
+        — {{ ref.benevoles|length }} bénévole(s), {{ ref.vehicules|length }} véhicule(s), {{ ref.postes|length }} poste(s).</p>
+</section>
+{% endblock %}

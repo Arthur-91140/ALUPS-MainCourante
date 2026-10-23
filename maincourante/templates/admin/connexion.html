@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="section centre connexion-sso" id="sso" data-url="{{ url_for('admin.connexion_post') }}">
+    <i class="bi bi-shield-lock grand"></i>
+    <h1>Administration des mains courantes</h1>
+    <p class="muted mt" id="sso-message">Connexion en cours…</p>
+    <p class="petit muted mt">L'accès se fait uniquement depuis ALUPS-OPE, avec un compte ROOT.</p>
+</div>
+{% endblock %}

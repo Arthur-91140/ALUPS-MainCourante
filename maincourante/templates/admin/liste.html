@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block title %}Mains courantes{% endblock %}
+{% macro tableau(postes, vide, colonne_date) %}
+    {% if postes %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Manifestation</th><th>Date</th><th>N° poste</th><th>Chef de poste</th><th class="tc">Interv.</th><th>{{ colonne_date }}</th><th></th></tr></thead>
+            <tbody>
+            {% for p in postes %}
+                <tr class="cliquable" data-href="{{ url_for('admin.fiche', poste_id=p.id) }}">
+                    <td><a href="{{ url_for('admin.fiche', poste_id=p.id) }}" class="gras">{{ p.manif }}</a>
+                        <div class="petit muted">{{ p.lieu }}{% if p.origine == 'admin' %} · préparée{% endif %}</div></td>
+                    <td>{{ p.date|date_fr }}</td>
+                    <td>{{ p.numero or '—' }}</td>
+                    <td>{{ p.chef or '—' }}</td>
+                    <td class="tc"><span class="pill">{{ p.nb_inter }}</span></td>
+                    <td>
+                        {% if colonne_date == 'Suppression le' %}{{ p.purge_le|date_fr }}
+                        {% elif colonne_date == 'Validée le' %}{{ p.valide_le|date_fr }}
+                        {% else %}<span class="badge badge-bleu">En cours</span>{% endif %}
+                    </td>
+                    <td class="tr"><i class="bi bi-chevron-right muted"></i></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="vide"><i class="bi bi-inbox"></i>{{ vide }}</div>
+    {% endif %}
+{% endmacro %}
+{% block content %}
+<div class="admin-barre">
+    <h1><i class="bi bi-journal-medical"></i> Mains courantes</h1>
+    <a href="{{ url_for('admin.preparer_poste') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Préparer une main courante</a>
+</div>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-printer"></i> À imprimer <span class="compteur">{{ groupes.a_imprimer|length }}</span></div>
+    {{ tableau(groupes.a_imprimer, "Aucune main courante validée en attente d'impression.", "Validée le") }}
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-activity"></i> En cours <span class="compteur">{{ groupes.en_cours|length }}</span></div>
+    {{ tableau(groupes.en_cours, "Aucun poste en cours.", "Statut") }}
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-archive"></i> Imprimées <span class="compteur">{{ groupes.imprimees|length }}</span></div>
+    <p class="petit muted mb">Les données sont supprimées définitivement 30 jours après l'impression : l'original papier fait foi.</p>
+    {{ tableau(groupes.imprimees, "Aucune main courante imprimée.", "Suppression le") }}
+</section>
+{% endblock %}

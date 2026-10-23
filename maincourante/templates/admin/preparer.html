@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block title %}Préparer une main courante{% endblock %}
+{% block content %}
+<div class="admin-barre">
+    <h1><i class="bi bi-plus-circle"></i> Préparer une main courante</h1>
+</div>
+<form method="post" class="section formulaire-admin">
+    <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+    <div class="fsec"><i class="bi bi-calendar-check"></i> Poste ALUPS-OPE</div>
+    <div class="field">
+        <label class="label" for="ope">Préremplir depuis un poste d'OPE <span class="facultatif">(facultatif)</span></label>
+        <select class="select" name="ope_poste_id" id="ope">
+            <option value="">— Aucun (saisie manuelle) —</option>
+            {% for p in postes_ope %}
+            <option value="{{ p.id }}" {{ 'selected' if saisie.get('ope_poste_id') == p.id|string }}>{{ p.date|date_fr }} — {{ p.nom }} ({{ p.lieu }})</option>
+            {% endfor %}
+        </select>
+        <div class="aide">L'équipe affectée dans OPE est reprise. Les champs saisis ci-dessous priment.</div>
+    </div>
+    <div class="fsec mt"><i class="bi bi-file-earmark-text"></i> Données du poste</div>
+    <div class="fgrid">
+        <div class="field"><label class="label" for="manif_nature">Nature de la manifestation</label>
+            <input class="input" name="manif_nature" id="manif_nature" value="{{ saisie.get('manif_nature', '') }}"></div>
+        <div class="field"><label class="label" for="manif_lieu">Lieu</label>
+            <input class="input" name="manif_lieu" id="manif_lieu" value="{{ saisie.get('manif_lieu', '') }}"></div>
+    </div>
+    <div class="field"><label class="label" for="adresse">Adresse</label>
+        <textarea class="textarea" name="adresse" id="adresse" rows="3">{{ saisie.get('adresse', '') }}</textarea></div>
+    <div class="fgrid">
+        <div class="field"><label class="label" for="numero_poste">Numéro de poste</label>
+            <input class="input" name="numero_poste" id="numero_poste" value="{{ saisie.get('numero_poste', '') }}"></div>
+        <div class="field"><label class="label" for="date">Date</label>
+            <input class="input" type="date" name="date" id="date" value="{{ saisie.get('date', '') }}"></div>
+        <div class="field"><label class="label" for="h_debut">Début du DPS</label>
+            <input class="input" type="time" name="h_debut" id="h_debut" value="{{ saisie.get('h_debut', '') }}"></div>
+        <div class="field"><label class="label" for="h_fin">Fin du DPS</label>
+            <input class="input" type="time" name="h_fin" id="h_fin" value="{{ saisie.get('h_fin', '') }}"></div>
+        <div class="field"><label class="label" for="h_depart_local">Départ du local</label>
+            <input class="input" type="time" name="h_depart_local" id="h_depart_local" value="{{ saisie.get('h_depart_local', '') }}"></div>
+        <div class="field"><label class="label" for="h_retour_local">Retour au local</label>
+            <input class="input" type="time" name="h_retour_local" id="h_retour_local" value="{{ saisie.get('h_retour_local', '') }}"></div>
+        <div class="field"><label class="label" for="nature">Nature du DPS</label>
+            <select class="select" name="nature" id="nature">
+                <option value=""></option>
+                {% for n in ['PAPS', 'DPS'] %}<option {{ 'selected' if saisie.get('nature') == n }}>{{ n }}</option>{% endfor %}
+            </select></div>
+        <div class="field"><label class="label" for="chef_poste">Chef de poste</label>
+            <input class="input" name="chef_poste" id="chef_poste" value="{{ saisie.get('chef_poste', '') }}"></div>
+    </div>
+    <div class="field"><label class="label" for="presence">Feuille de présence</label>
+        <select class="select" name="presence" id="presence">
+            <option value="">Choisie par le chef de poste à sa connexion</option>
+            <option value="papier" {{ 'selected' if saisie.get('presence') == 'papier' }}>Papier (sentinelle)</option>
+            <option value="numerique" {{ 'selected' if saisie.get('presence') == 'numerique' }}>Signature sur l'écran du chef</option>
+        </select></div>
+    <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-key"></i> Préparer et obtenir le code</button>
+</form>
+{% endblock %}

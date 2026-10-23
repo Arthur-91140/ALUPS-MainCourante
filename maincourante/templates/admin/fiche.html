@@ -1,0 +1,159 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ d.manif_nature or 'Main courante' }}{% endblock %}
+{% block content %}
+<div class="admin-barre">
+    <h1><a href="{{ url_for('admin.liste') }}" class="retour-lien" aria-label="Retour"><i class="bi bi-arrow-left"></i></a>
+        {{ d.manif_nature or 'Poste sans nom' }}</h1>
+    <div class="rangee-btn">
+        <a href="{{ url_for('admin.impression', poste_id=poste.id) }}" class="btn btn-primary" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Imprimer</a>
+        {% if poste.statut == 'validee' and not poste.imprime_le %}
+        <form method="post" action="{{ url_for('admin.marquer_imprimee', poste_id=poste.id) }}" class="en-ligne"
+              data-confirmer="Confirmez-vous que la main courante a bien été imprimée ? Les données seront supprimées dans 30 jours.">
+            <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+            <button type="submit" class="btn btn-green"><i class="bi bi-check2-circle"></i> Impression faite</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="admin-grid">
+<section class="section">
+    <div class="fsec"><i class="bi bi-info-circle"></i> État</div>
+    <dl class="infos">
+        <dt>Statut</dt><dd>
+            {% if poste.imprime_le %}<span class="badge badge-vert">Imprimée le {{ poste.imprime_le|date_fr }}</span>
+                <span class="badge badge-orange">Suppression le {{ poste.purge_le|date_fr }}</span>
+            {% elif poste.statut == 'validee' %}<span class="badge badge-bleu">Validée le {{ poste.valide_le|date_fr }} — à imprimer</span>
+            {% else %}<span class="badge">En cours</span>{% endif %}</dd>
+        {% if poste.statut != 'validee' %}<dt>Code d'accès</dt><dd><span class="code-admin">{{ poste.code }}</span></dd>{% endif %}
+        <dt>Origine</dt><dd>{{ 'Préparée par ' ~ poste.cree_par if poste.origine == 'admin' else 'Créée sur place' ~ (' par ' ~ poste.cree_par if poste.cree_par else '') }}{% if poste.ope_poste_id %} · poste OPE n° {{ poste.ope_poste_id }}{% endif %}</dd>
+        <dt>Feuille de présence</dt><dd>{{ 'Signature sur écran' if d.presence == 'numerique' else 'Papier (à joindre)' if d.presence == 'papier' else 'Non choisie' }}</dd>
+        <dt>Participants importés</dt><dd>{{ nb_participants }}</dd>
+    </dl>
+    {% if poste.statut != 'validee' %}
+    <form method="post" action="{{ url_for('admin.importer_participants', poste_id=poste.id) }}" enctype="multipart/form-data" class="import mt">
+        <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+        <label class="label" for="fichier">Liste des participants (CSV) — remplace la liste actuelle</label>
+        <div class="ligne-flex">
+            <input type="file" name="fichier" id="fichier" accept=".csv,text/csv" class="input grandit" required>
+            <button type="submit" class="btn btn-outline" data-c="blue"><i class="bi bi-upload"></i> Importer</button>
+        </div>
+        <div class="aide"><a href="{{ url_for('admin.modele_participants') }}">Télécharger le modèle de fichier</a></div>
+    </form>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-file-earmark-text"></i> Données du poste</div>
+    <dl class="infos">
+        <dt>Lieu</dt><dd>{{ d.manif_lieu or '—' }}</dd>
+        <dt>Adresse</dt><dd class="multiligne">{{ d.adresse or '—' }}</dd>
+        <dt>N° de poste</dt><dd>{{ d.numero_poste or '—' }}</dd>
+        <dt>Date</dt><dd>{{ d.date|date_fr or '—' }}</dd>
+        <dt>DPS</dt><dd>{{ d.h_debut or '?' }} → {{ d.h_fin or '?' }} · local {{ d.h_depart_local or '?' }} → {{ d.h_retour_local or '?' }}</dd>
+        <dt>Nature</dt><dd>{{ d.nature or '—' }}</dd>
+        <dt>Chef de poste</dt><dd>{{ d.chef_poste or '—' }}</dd>
+    </dl>
+</section>
+</div>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-calculator"></i> Synthèse</div>
+    <div class="synthese synthese-6">
+        {% for cle, lib in [('soins', 'Soins'), ('evac', 'Évacuations'), ('dae', 'DAE'), ('duree', 'Durée'), ('personnes', 'Personnes'), ('cumul', 'Cumul horaire')] %}
+        <div class="synthese-case{{ ' force' if synth[cle] != auto[cle] }}"><b>{{ ('Oui' if synth[cle] == 'oui' else 'Non') if cle == 'dae' else (synth[cle] if synth[cle] != '' else '—') }}</b><span>{{ lib }}</span></div>
+        {% endfor %}
+    </div>
+    {% if d.observations %}<div class="mt"><div class="label">Observations</div><p class="multiligne">{{ d.observations }}</p></div>{% endif %}
+    {% if d.signature_chef %}
+    <div class="signatures mt">
+        <div><div class="label">Chef de poste</div>{{ signature_svg(d.signature_chef, 'sig sig-admin') }}</div>
+        <div><div class="label">Organisateur : {{ d.organisateur_prenom }} {{ d.organisateur_nom }}</div>{{ signature_svg(d.signature_organisateur, 'sig sig-admin') }}</div>
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-people"></i> Équipe <span class="compteur">{{ membres|length }}</span></div>
+    {% if membres %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Nom</th><th>Qualification</th><th>Fonction</th><th>Équipe</th><th>Présence</th></tr></thead>
+        <tbody>{% for m in membres %}<tr>
+            <td>{{ m.donnees.prenom }} {{ m.donnees.nom }}</td><td>{{ m.donnees.qualification or '—' }}</td>
+            <td>{{ fonctions.get(m.donnees.fonction, '—') }}</td><td>{{ m.donnees.equipe or '1' }}</td>
+            <td>{% if m.donnees.signature %}{{ signature_svg(m.donnees.signature, 'sig sig-mini') }}{% else %}—{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="vide">Aucun intervenant.</div>{% endif %}
+    {% if d.vehicules %}<p class="mt petit">{% for v in d.vehicules %}<b>{{ v.immat }}</b> {{ v.role }}{% if v.chauffeur %} (chauffeur : {{ v.chauffeur }}){% endif %}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+    <p class="petit muted">Lots A {{ d.lots_a or 0 }} · B {{ d.lots_b or 0 }} · C {{ d.lots_c or 0 }}{% if d.materiel_autres %} · {{ d.materiel_autres }}{% endif %}</p>
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-activity"></i> Interventions <span class="compteur">{{ inters|length }}</span></div>
+    {% for e in inters %}{% set i = e.donnees %}
+    <article class="inter-admin">
+        <header>
+            <span class="carte-inter-num">N°{{ e.numero }}</span>
+            <b>{{ i.prenom }} {{ (i.nom or '')|upper }}</b>{% if not i.nom and not i.prenom %}<b>Identité non recueillie</b>{% endif %}
+            {% if e.age is not none %}<span class="{{ 'age mineur' if e.age < 18 else 'muted' }}">{{ e.age }} ans</span>{% endif %}
+            <span class="muted">{{ i.h_arrivee|heure }} → {{ i.h_depart|heure or '…' }}</span>
+            {% if i.depart_mode %}<span class="badge {{ 'badge-rouge' if i.depart_mode == 'EVAC' else 'badge-vert' }}">{{ i.depart_mode }}</span>{% endif %}
+            {% if i.statut != 'terminee' %}<span class="badge badge-orange">En cours</span>{% endif %}
+        </header>
+        <p class="petit">
+            {% if i.naissance %}Né(e) le {{ i.naissance|date_fr }} · {% endif %}{{ i.adresse }} {{ i.cp }} {{ i.ville }} {{ i.pays }}{% if i.telephone %} · Tél. {{ i.telephone }}{% endif %}{% if i.dossard %} · Dossard {{ i.dossard }}{% endif %}
+        </p>
+        {% if i.rl_nom %}<p class="petit">Représentant légal ({{ i.rl_qualite_autre if i.rl_qualite == 'Autre' else i.rl_qualite }}) : {{ i.rl_prenom }} {{ i.rl_nom }} · {{ i.rl_tel }}</p>{% endif %}
+        {% if i.remarque %}<p class="petit">Remarque : {{ i.remarque }}</p>{% endif %}
+        {% if i.fiche_bilan %}<p><b>Voir fiche bilan</b></p>{% else %}
+        <p>{% if i.motifs %}<b>Motif :</b> {{ i.motifs|join(', ') }}{% endif %}{% if i.detail %}<br><span class="multiligne">{{ i.detail }}</span>{% endif %}</p>
+        {% if i.gestes %}<p><b>Gestes :</b> {{ i.gestes|join(' + ') }}</p>{% endif %}{% endif %}
+        {% if i.depart_mode == 'EVAC' %}<p class="petit">Évacuation {{ i.evac_vecteur_autre if i.evac_vecteur == 'Autre' else i.evac_vecteur }}{% if i.evac_destination %} vers {{ i.evac_destination }}{% endif %}</p>{% endif %}
+        <p class="petit muted">Saisie : {{ e.cree_par }}{% if e.modifie_par != e.cree_par %} · modifiée par {{ e.modifie_par }}{% endif %}</p>
+        {% if photos.get(e.id) %}
+        <div class="photos photos-admin">
+            {% for ph in photos[e.id] %}
+            <a href="{{ url_for('admin.photo', poste_id=poste.id, photo_id=ph.id) }}" target="_blank" rel="noopener" class="photo">
+                <img src="{{ url_for('admin.photo', poste_id=poste.id, photo_id=ph.id) }}" alt="Photo" loading="lazy"></a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </article>
+    {% else %}<div class="vide">Aucune intervention.</div>{% endfor %}
+</section>
+
+<section class="section">
+    <div class="fsec"><i class="bi bi-stopwatch"></i> Événements <span class="compteur">{{ evenements|length }}</span></div>
+    {% for e in evenements %}{% set v = e.donnees %}
+    <p class="entree-admin"><b>{{ v.h_debut|heure }}</b>
+        {% if v.categorie == 'maraude' %}Maraude ({{ v.secouristes|join(', ') }}){% if v.h_fin %} — retour à {{ v.h_fin|heure }}{% endif %}
+        {% else %}{{ v.libelle }}{% if v.texte %} : {{ v.texte }}{% endif %}{% if v.h_fin %} (jusqu'à {{ v.h_fin|heure }}){% endif %}{% endif %}
+        <span class="muted petit">— {{ e.cree_par }}</span></p>
+    {% else %}<div class="vide">Aucun événement.</div>{% endfor %}
+</section>
+
+<details class="section">
+    <summary class="fsec"><i class="bi bi-clock-history"></i> Historique des modifications ({{ historique|length }})</summary>
+    <div class="table-wrap"><table class="t-scroll">
+        <thead><tr><th>Quand</th><th>Qui</th><th>Quoi</th><th>Détail</th></tr></thead>
+        <tbody>{% for hst in historique %}<tr>
+            <td class="nowrap">{{ hst.horodatage[:10]|date_fr }} {{ hst.horodatage[11:16] }} UTC</td>
+            <td>{{ hst.auteur }}</td><td>{{ hst.action }} {{ hst.type }}</td>
+            <td class="petit">{% for k, v in hst.champs.items() %}<div><b>{{ k }}</b> : {{ v[0] if v[0] not in (None, '') else '∅' }} → {{ v[1] if v[1] not in (None, '') else '∅' }}</div>{% endfor %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</details>
+
+{% if poste.statut != 'validee' %}
+<section class="section zone-danger">
+    <div class="fsec"><i class="bi bi-trash"></i> Supprimer cette main courante</div>
+    <p class="petit muted mb">Réservé aux postes créés par erreur ou abandonnés. Recopiez le code du poste sans tiret pour confirmer.</p>
+    <form method="post" action="{{ url_for('admin.supprimer', poste_id=poste.id) }}" class="ligne-flex">
+        <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+        <input class="input grandit" name="confirmation" autocomplete="off" placeholder="{{ poste.code|replace('-', '') }}" required>
+        <button type="submit" class="btn btn-red"><i class="bi bi-trash"></i> Supprimer</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

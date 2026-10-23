@@ -1,0 +1,71 @@
+/* Administration (ROOT d'OPE) : memes composants que l'application, sur
+   grand ecran d'abord. */
+
+.topbar-tag {
+    font-size: 0.75rem; font-weight: 700; color: var(--blue); padding: 0.3rem 0.8rem;
+    background: var(--blue-50); border-radius: 99px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+}
+.admin-nav { display: flex; gap: 0.4rem; align-items: center; }
+.en-ligne { display: inline; }
+
+.admin-contenu { max-width: 1150px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.admin-barre { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.admin-barre h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 0.6rem; color: var(--g800); }
+.admin-barre h1 i { color: var(--blue); }
+.retour-lien { color: var(--g500); }
+
+.admin-grid { display: grid; gap: 1rem; }
+@media (min-width: 900px) { .admin-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.admin-grid > .section { margin-bottom: 0; }
+.admin-grid + .section { margin-top: 1rem; }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--g200); }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th {
+    text-align: left; padding: 0.7rem 0.8rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--g400); background: var(--g50); border-bottom: 1.5px solid var(--g200);
+}
+td { padding: 0.75rem 0.8rem; border-bottom: 1px solid var(--g100); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tr.cliquable { cursor: pointer; }
+tr.cliquable:hover { background: var(--blue-50); }
+.tc { text-align: center; }
+.tr { text-align: right; }
+.nowrap { white-space: nowrap; }
+.pill {
+    display: inline-flex; min-width: 1.6em; justify-content: center; padding: 0.1em 0.5em; border-radius: 99px;
+    font-weight: 700; font-size: 0.78rem; background: var(--blue-50); color: var(--blue);
+}
+
+.infos { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; font-size: 0.9rem; }
+.infos dt { color: var(--g500); font-weight: 600; }
+.multiligne { white-space: pre-line; }
+.code-admin { font: 800 1.4rem 'Inter', sans-serif; letter-spacing: 0.12em; color: var(--blue); }
+
+.synthese-6 { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 800px) { .synthese-6 { grid-template-columns: repeat(3, 1fr); } }
+
+.signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.sig-admin { width: 100%; max-width: 260px; height: 90px; border: 1px solid var(--g200); border-radius: var(--radius-xs); background: #fff; }
+.sig-mini { width: 110px; height: 36px; }
+
+.inter-admin { border: 1px solid var(--g200); border-left: 4px solid var(--blue); border-radius: var(--radius-sm); padding: 0.8rem 1rem; margin-bottom: 0.7rem; }
+.inter-admin header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.inter-admin p { margin-top: 0.25rem; font-size: 0.9rem; }
+.photos-admin { margin-top: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.entree-admin { padding: 0.35rem 0; border-bottom: 1px solid var(--g100); font-size: 0.9rem; }
+
+details.section > summary { cursor: pointer; list-style: none; margin: 0; }
+details.section[open] > summary { margin-bottom: 0.8rem; }
+
+.zone-danger { border-color: var(--red-100); }
+.connexion-sso { max-width: 520px; margin: 3rem auto; padding: 2.5rem 1.5rem; }
+.connexion-sso h1 { font-size: 1.2rem; color: var(--blue); margin-top: 0.8rem; }
+.grand { font-size: 2.6rem; color: var(--blue); }
+.formulaire-admin { max-width: 860px; }
+.import .input { min-height: 0; padding: 0.45rem; font-size: 0.85rem; }
+
+@media (max-width: 760px) {
+    .admin-nav span { display: none; }
+    .topbar-tag { display: none; }
+}

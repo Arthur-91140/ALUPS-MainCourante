@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Main courante — {{ p.manif_nature or 'poste' }} — {{ date }}</title>
+    <link rel="stylesheet" href="{{ statique('fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ statique('css/impression.css') }}">
+    <script type="module" src="{{ statique('js/admin.js') }}"></script>
+</head>
+<body>
+{% macro entete(variante) %}
+<header class="entete">
+    <img src="{{ statique('img/logo-fsfcb.png') }}" alt="" class="logo">
+    <div class="entete-texte">
+        <div class="federation">FEDERATION DES SECOURISTES FRANÇAIS CROIX BLANCHE</div>
+        <div>ASSOCIATION FONDEE EN 1892 – RECONNUE D'UTILITE PUBLIQUE EN 1898 SAG 8898</div>
+        <div>CREATRICE EN FRANCE DU SECOURISME MODERNE EN 1892</div>
+        {% if variante == 1 %}<div>AGREMENT DE SECURITE CIVILE PAR ARRETE DU 03 OCTOBRE 2009 : IOCE0923271A</div>
+        {% else %}<div>AGREMENT DE SECURITE CIVILE PAR ARRETE DU 3 OCTOBRE 2006 : IOCE 0904353A</div>{% endif %}
+        <div class="cd">CD <span class="val">{{ cd }}</span> ASSOCIATION <span class="val pointille">{{ association }}</span></div>
+    </div>
+</header>
+{% endmacro %}
+{% macro champ(libelle, valeur, classe='') %}
+<div class="lf {{ classe }}"><span class="lib">{{ libelle }} :</span><span class="val pointille">{{ valeur }}</span></div>
+{% endmacro %}
+{% macro infos_poste() %}
+<div class="bloc-infos">
+    {{ champ('Nature de la manifestation', p.manif_nature) }}
+    {{ champ('Lieu de la manifestation', p.manif_lieu) }}
+    {{ champ('Adresse', adresse[0]) }}
+    {{ champ('', adresse[1], 'sans-lib') }}
+    {{ champ('', adresse[2], 'sans-lib') }}
+    <div class="espace"></div>
+    {{ champ('Numéro de poste', p.numero_poste, 'court') }}
+    {{ champ('Date', date, 'court') }}
+    <div class="lf2">{{ champ('Heure de début du DPS', heures.h_debut) }}{{ champ('Heure de fin du DPS', heures.h_fin) }}</div>
+    <div class="lf2">{{ champ('Heure de départ du local', heures.h_depart_local) }}{{ champ('Heure de retour au local', heures.h_retour_local) }}</div>
+    <div class="lf2 nature">
+        <div class="lf"><span class="lib">Nature du DPS :</span><span class="choix"><span class="{{ 'entoure' if p.nature == 'PAPS' }}">PAPS</span></span></div>
+        <div class="lf"><span class="lib"></span><span class="choix"><span class="{{ 'entoure' if p.nature == 'DPS' }}">DPS</span></span></div>
+    </div>
+</div>
+{% endmacro %}
+
+<div class="barre-impression">
+    <button type="button" class="bouton" data-imprimer><span aria-hidden="true">🖨</span> Imprimer</button>
+    <span>Format A4, marges par défaut, sans en-têtes ni pieds de page du navigateur. Les photos ne sont pas imprimées.</span>
+</div>
+
+{# ── Page 1 : donnees et synthese du poste ─────────────────────────── #}
+<section class="page">
+    {{ entete(1) }}
+    <div class="cadre-titre">DONNÉES ET SYNTHÈSE DE POSTE</div>
+    {{ infos_poste() }}
+
+    <div class="sous-titre">Personnel</div>
+    <div class="lf chef-poste"><span class="lib gras">Chef de poste :</span><span class="val pointille">{{ p.chef_poste }}</span></div>
+
+    <table class="equipes">
+        <colgroup><col class="c1"><col><col></colgroup>
+        <thead><tr><th></th><th>Équipe 1 + Binôme 1</th><th>Équipe 2 + Binôme 2</th></tr></thead>
+        <tbody>
+        {% for l in equipes %}
+            <tr>
+                {% if l.premier %}<th rowspan="{{ l.rang }}">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</th>{% endif %}
+                <td>{{ l.cellules[0] }}</td><td>{{ l.cellules[1] }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="sous-titre">Véhicule</div>
+    {% for v in vehicules %}
+    <div class="lf3">
+        <div class="lf"><span class="lib">immatriculation {{ loop.index }} :</span><span class="val pointille">{{ v.immat }}</span></div>
+        <div class="lf"><span class="lib">Rôle</span><span class="val pointille">{{ v.role }}</span></div>
+        <div class="lf"><span class="lib">nom du chauffeur :</span><span class="val pointille">{{ v.chauffeur }}</span></div>
+    </div>
+    {% endfor %}
+    <div class="sous-titre">Matériel</div>
+    <div class="lf lots"><span class="lib">nombre de lots :</span>
+        <span class="lot">A <span class="val pointille">{{ p.lots_a if p.lots_a is not none }}</span></span>
+        <span class="lot">B <span class="val pointille">{{ p.lots_b if p.lots_b is not none }}</span></span>
+        <span class="lot">C <span class="val pointille">{{ p.lots_c if p.lots_c is not none }}</span></span></div>
+    {{ champ('autres', p.materiel_autres, 'lots') }}
+
+    <div class="cadre synthese">
+        <div class="cadre-sous-titre">Synthèse</div>
+        <div class="lf2">{{ champ('Nombre de soins', synthese.soins) }}{{ champ('Durée de poste', synthese.duree) }}</div>
+        <div class="lf2">{{ champ("Nombre d'évacuations", synthese.evac) }}{{ champ('Nombre de personnes', synthese.personnes) }}</div>
+        <div class="lf2">
+            <div class="lf"><span class="lib">Utilisation DAE :</span><span class="choix">
+                <span class="{{ 'entoure' if synthese.dae == 'oui' }}">Oui</span>
+                <span class="{{ 'entoure' if synthese.dae == 'non' }}">Non</span></span></div>
+            {{ champ('Cumul horaire', synthese.cumul) }}
+        </div>
+    </div>
+
+    <div class="cadre observations">
+        <div class="cadre-sous-titre">Observations</div>
+        {% for l in (observations + ['', '', ''])[:[3, observations|length]|max] %}<div class="ligne-obs">{{ l }}</div>{% endfor %}
+    </div>
+    <div class="signatures">
+        <div><div>Signature du chef de poste</div>{{ signature_svg(signature_chef) }}</div>
+        <div><div>Signature de l'organisateur</div>{{ signature_svg(signature_organisateur) }}
+            {% if organisateur %}<div class="nom-signataire">{{ organisateur }}</div>{% endif %}</div>
+    </div>
+</section>
+
+{# ── Feuille de presence (signatures sur ecran uniquement) ─────────── #}
+{% if presence_numerique %}
+{% for page in pages_presence %}
+<section class="page">
+    {{ entete(2) }}
+    <div class="cadre-titre">Feuille de présence des intervenants</div>
+    {{ infos_poste() }}
+    <table class="presence">
+        <thead><tr><th>Nom - Prénom</th><th>Signature</th></tr></thead>
+        <tbody>{% for m in page %}<tr><td>{{ m.nom }}</td><td>{{ signature_svg(m.signature) }}</td></tr>{% endfor %}</tbody>
+    </table>
+</section>
+{% endfor %}
+{% endif %}
+
+{# ── Main courante ─────────────────────────────────────────────────── #}
+{% for page in pages_mc %}
+<section class="page page-mc">
+    <div class="titre-mc">MAIN COURANTE</div>
+    <div class="lf date-mc"><span class="lib">Date :</span><span class="val pointille">{{ date }}</span>
+        <span class="pagination">{{ loop.index }} / {{ loop.length }}</span></div>
+    <div class="mc">
+        <div class="mc-tete"><span>Heure</span><span>N° inter</span><span>Observations</span></div>
+        <div class="mc-corps">
+        {% for e in page %}
+            <div class="mc-entree">
+                <span class="mc-heure">{{ e.heure }}</span>
+                <span class="mc-num">{{ e.numero }}</span>
+                <div class="mc-obs">
+                    {% for gauche, droite, classe in e.lignes %}
+                    <div class="mc-ligne {{ classe }}"><span>{{ gauche }}</span>{% if droite %}<span class="droite">{{ droite }}</span>{% endif %}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+</section>
+{% endfor %}
+</body>
+</html>
