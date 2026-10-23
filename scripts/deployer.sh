@@ -65,6 +65,13 @@ if ! cmp -s "$NOUVELLE/requirements.txt" "$RACINE/venv/requirements.installees" 
     cp "$NOUVELLE/requirements.txt" "$RACINE/venv/requirements.installees"
 fi
 
+# Cle partagee avec ALUPS-OPE : lisible par les deux comptes de service seulement
+getent group mc-ope >/dev/null || groupadd --system mc-ope
+for compte in alups-mc www-data; do
+    id -nG "$compte" | grep -qw mc-ope || usermod -aG mc-ope "$compte"
+done
+chgrp mc-ope "$CONF/cle_ope" && chmod 640 "$CONF/cle_ope" && chmod 751 "$CONF"
+
 # Unites systemd et extrait nginx : mis a jour s'ils ont change
 for u in alups-maincourante.service alups-maincourante-purge.service alups-maincourante-purge.timer; do
     if ! cmp -s "$NOUVELLE/deploy/$u" "/etc/systemd/system/$u"; then
