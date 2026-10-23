@@ -173,4 +173,40 @@ def test_entetes_de_securite(app):
     rep = app.test_client().get("/")
     assert "script-src 'self'" in rep.headers["Content-Security-Policy"]
     assert rep.headers["X-Frame-Options"] == "DENY"
-    assert rep.headers["Referrer-Policy"] == "no-referrer"
+    assert rep.headers["Referrer-Policy"] == "same-origin"
+
+
+def test_referentiel_au_format_ope(app, tel):
+    """Fonctions OPE (chef de PAPS, conducteur VPSP), numero de poste et
+    vehicule repris ; la liste publique ne montre ni vehicule ni chauffeur."""
+    with app.app_context():
+        from maincourante import parametres
+        parametres.enregistrer_referentiel({
+            "benevoles": [{"id": 1, "nom": "DUPOND", "prenom": "Jacques", "diplome": "PSE2", "actif": True},
+                          {"id": 2, "nom": "DUPOND", "prenom": "Alfred", "diplome": "PSE1", "actif": True}],
+            "vehicules": [{"id": 5, "immatriculation": "XX-000-XX", "nom": "VPSP 91-1"}],
+            "postes": [{"id": 12, "nom": "Foot", "lieu": "Stade", "numero": "91-ALUPS-2154",
+                        "date": "2026-10-23", "h_debut": "8h00", "h_fin": "18:00", "nature_dps": "PAPS",
+                        "equipe": [{"benevole_id": 1, "role": "chef_paps"},
+                                   {"benevole_id": 2, "role": "conducteur_vpsp"}],
+                        "vehicules": [5]}]})
+    from maincourante.api import _donnees_depuis_ope, _membres_depuis_ope
+    with app.app_context():
+        ope = parametres.poste_ope(12)
+        d = _donnees_depuis_ope(ope)
+        assert d["numero_poste"] == "91-ALUPS-2154" and d["nature"] == "PAPS"
+        assert "h_debut" not in d                 # heure mal formee ignoree
+        assert d["vehicules"] == [{"immat": "XX-000-XX", "role": "", "chauffeur": "Alfred DUPOND"}]
+        assert [m["fonction"] for m in _membres_depuis_ope(ope)] == ["chef", "secouriste"]
+        assert "vehicules" not in _donnees_depuis_ope(ope, avec_vehicules=False)
+
+
+def test_preparation_preremplie_depuis_ope(app):
+    with app.app_context():
+        from maincourante import parametres
+        parametres.enregistrer_referentiel({"benevoles": [], "vehicules": [], "postes": [
+            {"id": 12, "nom": "Course des Ulis", "lieu": "Stade", "date": "2026-10-23", "equipe": [], "vehicules": []}]})
+    c = app.test_client()
+    connecter_admin(app, c)
+    page = c.get("/admin/preparer?ope_poste_id=12", base_url="https://exemple.test").data.decode()
+    assert 'value="Course des Ulis"' in page and '<option value="12" selected>' in page

@@ -46,7 +46,8 @@ def referentiel():
         } for v in corps.get("vehicules", []) if isinstance(v, dict) and isinstance(v.get("id"), int)],
         "postes": [{
             "id": p["id"], "nom": txt(p.get("nom"), 200), "lieu": txt(p.get("lieu"), 200),
-            "adresse": txt(p.get("adresse"), 300), "date": txt(p.get("date"), 10),
+            "adresse": txt(p.get("adresse"), 300), "numero": txt(p.get("numero"), 40),
+            "date": txt(p.get("date"), 10),
             "h_debut": txt(p.get("h_debut"), 5), "h_fin": txt(p.get("h_fin"), 5),
             "h_depart_local": txt(p.get("h_depart_local"), 5), "h_retour_local": txt(p.get("h_retour_local"), 5),
             "nature_dps": p.get("nature_dps") if p.get("nature_dps") in ("PAPS", "DPS") else "",

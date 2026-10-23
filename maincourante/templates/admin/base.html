@@ -36,7 +36,7 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for categorie, message in messages %}
                 <div class="alert alert-{{ 'danger' if categorie == 'danger' else categorie }}">
-                    <i class="bi bi-{{ 'exclamation-octagon' if categorie == 'danger' else 'check-circle' }}"></i>{{ message }}
+                    <i class="bi bi-{{ {'danger': 'exclamation-octagon', 'warning': 'exclamation-triangle'}.get(categorie, 'check-circle') }}"></i>{{ message }}
                 </div>
             {% endfor %}
         {% endwith %}

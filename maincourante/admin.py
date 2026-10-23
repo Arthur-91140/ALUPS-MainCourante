@@ -187,7 +187,20 @@ def preparer_poste():
             journaliser("Préparation", poste_id)
         flash(f"Main courante préparée. Code à transmettre au chef de poste : {code}", "success")
         return redirect(url_for("admin.fiche", poste_id=poste_id))
-    return render_template("admin/preparer.html", postes_ope=postes_ope, saisie={})
+
+    # Ouverte depuis la fiche d'un poste OPE : formulaire prerempli
+    saisie = {}
+    ope_id = request.args.get("ope_poste_id", "")
+    if ope_id.isdigit():
+        from .api import _donnees_depuis_ope
+        ope = parametres.poste_ope(int(ope_id))
+        if ope:
+            saisie = {k: v for k, v in _donnees_depuis_ope(ope).items() if isinstance(v, str)}
+            saisie["ope_poste_id"] = ope_id
+        else:
+            flash("Ce poste n'est pas encore connu de MainCourante (il arrive avec le prochain envoi d'OPE, "
+                  "ou sa date est hors de la période transmise).", "warning")
+    return render_template("admin/preparer.html", postes_ope=postes_ope, saisie=saisie)
 
 
 # ── Fiche ────────────────────────────────────────────────────────────────

@@ -58,34 +58,71 @@ def postes_ope():
     if compte_recent(cle, 3600) >= 120:
         return api_erreur("Trop de requêtes.", 429)
     noter(cle)
-    return jsonify([dict(_donnees_depuis_ope(p), id=p["id"]) for p in parametres.postes_proches()])
+    # Liste publique : pas de noms de personnes (vehicules et chauffeurs exclus)
+    return jsonify([dict(_donnees_depuis_ope(p, avec_vehicules=False), id=p["id"])
+                    for p in parametres.postes_proches()])
 
 
-def _donnees_depuis_ope(ope):
-    return {k: v for k, v in {
+def _donnees_depuis_ope(ope, avec_vehicules=True):
+    donnees = {k: v for k, v in {
         "manif_nature": ope.get("nom", ""), "manif_lieu": ope.get("lieu", ""),
-        "adresse": ope.get("adresse", ""), "date": ope.get("date", ""),
+        "adresse": ope.get("adresse", ""), "numero_poste": ope.get("numero", ""),
+        "date": ope.get("date", ""),
         "h_debut": ope.get("h_debut", ""), "h_fin": ope.get("h_fin", ""),
         "h_depart_local": ope.get("h_depart_local", ""),
         "h_retour_local": ope.get("h_retour_local", ""),
         "nature": ope.get("nature_dps", ""),
     }.items() if v}
+    par_benevole = {b["id"]: b for b in parametres.referentiel()["benevoles"]}
+    if avec_vehicules:
+        # Chef de poste : le benevole affecte comme chef dans OPE
+        for a in ope.get("equipe", []):
+            b = par_benevole.get(a.get("benevole_id"))
+            if b and a.get("role") in ("chef_poste", "chef_paps"):
+                donnees["chef_poste"] = f"{b.get('prenom', '')} {b['nom']}".strip()
+                break
+    if avec_vehicules and ope.get("vehicules"):
+        par_id = {v["id"]: v for v in parametres.referentiel()["vehicules"]}
+        conducteurs = [par_benevole[a["benevole_id"]] for a in ope.get("equipe", [])
+                       if a.get("role") == "conducteur_vpsp" and a.get("benevole_id") in par_benevole]
+        vehicules = []
+        for i, vid in enumerate(ope["vehicules"][:2]):
+            v = par_id.get(vid)
+            if not v:
+                continue
+            c = conducteurs[i] if i < len(conducteurs) else None
+            vehicules.append({"immat": v["immatriculation"][:20], "role": "",
+                              "chauffeur": f"{c.get('prenom', '')} {c['nom']}".strip()[:120] if c else ""})
+        if vehicules:
+            donnees["vehicules"] = vehicules
+    # Meme controle que pour une saisie : un champ mal forme venu d'OPE est ignore
+    propres = {}
+    for cle_champ, valeur in donnees.items():
+        try:
+            propres.update(valider_champs("poste", {cle_champ: valeur}))
+        except ChampInvalide:
+            pass
+    return propres
+
+
+# Fonctions OPE -> lignes du tableau federal (chef, equipiers secouristes...)
+FONCTIONS_OPE = {"chef": "chef", "chef_poste": "chef", "chef_paps": "chef", "chef_equipe": "chef",
+                 "pse2": "equipier", "equipier": "equipier", "pse1": "secouriste",
+                 "secouriste": "secouriste", "stagiaire": "stagiaire", "lat": "lat",
+                 "medecin": "medecin"}
 
 
 def _membres_depuis_ope(ope):
     par_id = {b["id"]: b for b in parametres.referentiel()["benevoles"]}
-    fonctions = {"chef": "chef", "chef_poste": "chef", "chef_equipe": "chef",
-                 "pse2": "equipier", "equipier": "equipier", "pse1": "secouriste",
-                 "secouriste": "secouriste", "stagiaire": "stagiaire", "lat": "lat",
-                 "medecin": "medecin"}
     membres = []
     for aff in ope.get("equipe", []):
         b = par_id.get(aff.get("benevole_id"))
         if not b:
             continue
-        fonction = fonctions.get(str(aff.get("role", "")).lower())
+        # Conducteur VPSP et roles inconnus : rang selon le diplome
+        fonction = FONCTIONS_OPE.get(str(aff.get("role", "")).lower())
         if not fonction:
-            fonction = "equipier" if b.get("diplome") == "PSE2" else "secouriste"
+            fonction = "equipier" if b.get("diplome") in ("PSE2", "CO1", "CO2") else "secouriste"
         membres.append({"nom": b["nom"], "prenom": b.get("prenom", ""),
                         "qualification": b.get("diplome", ""), "fonction": fonction,
                         "equipe": "1", "benevole_id": b["id"]})
