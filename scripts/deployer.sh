@@ -65,12 +65,22 @@ if ! cmp -s "$NOUVELLE/requirements.txt" "$RACINE/venv/requirements.installees" 
     cp "$NOUVELLE/requirements.txt" "$RACINE/venv/requirements.installees"
 fi
 
-if [ "$INSTALLER" = "--installer" ]; then
-    install -m 644 "$NOUVELLE/deploy/alups-maincourante.service" /etc/systemd/system/
-    install -m 644 "$NOUVELLE/deploy/alups-maincourante-purge.service" /etc/systemd/system/
-    install -m 644 "$NOUVELLE/deploy/alups-maincourante-purge.timer" /etc/systemd/system/
+# Unites systemd et extrait nginx : mis a jour s'ils ont change
+for u in alups-maincourante.service alups-maincourante-purge.service alups-maincourante-purge.timer; do
+    if ! cmp -s "$NOUVELLE/deploy/$u" "/etc/systemd/system/$u"; then
+        install -m 644 "$NOUVELLE/deploy/$u" /etc/systemd/system/
+        RECHARGER_SYSTEMD=1
+    fi
+done
+[ "${RECHARGER_SYSTEMD:-}" = 1 ] && systemctl daemon-reload
+if ! cmp -s "$NOUVELLE/deploy/nginx-alups-maincourante.conf" /etc/nginx/snippets/alups-maincourante.conf; then
+    cp -a /etc/nginx/snippets/alups-maincourante.conf /root/alups-maincourante.conf.precedent 2>/dev/null || true
     install -m 644 "$NOUVELLE/deploy/nginx-alups-maincourante.conf" /etc/nginx/snippets/alups-maincourante.conf
-    systemctl daemon-reload
+    if nginx -t 2>/dev/null; then systemctl reload nginx
+    else
+        echo "Configuration nginx refusée : extrait précédent remis."
+        cp -a /root/alups-maincourante.conf.precedent /etc/nginx/snippets/alups-maincourante.conf 2>/dev/null || true
+    fi
 fi
 
 echo "[3/4] Bascule et redémarrage..."
