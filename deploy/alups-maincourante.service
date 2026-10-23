@@ -9,10 +9,11 @@ Group=alups-mc
 WorkingDirectory=/opt/alups-maincourante/courante
 EnvironmentFile=/etc/alups-maincourante/env
 # Un seul processus, plusieurs fils : le serveur n'a que 864 Mo de memoire
-RuntimeDirectory=alups-maincourante
+# Sans socket de controle : gunicorn 25 la sert depuis un fil d'execution lance
+# juste avant de creer les workers, ce qui peut les bloquer (vu au redemarrage).
 ExecStart=/opt/alups-maincourante/venv/bin/gunicorn --workers 1 --threads 6 --timeout 60 \
     --bind 127.0.0.1:5053 --max-requests 2000 --max-requests-jitter 200 \
-    --control-socket /run/alups-maincourante/gunicorn.ctl wsgi:app
+    --no-control-socket wsgi:app
 Restart=on-failure
 RestartSec=3
 UMask=0077
