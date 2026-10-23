@@ -1,7 +1,7 @@
 /* Reproduction des formulaires federaux A4 (livret CO1, figure 4). Libelles
    en Times comme l'original, valeurs saisies en Inter. */
 
-@page { size: A4; margin: 9mm 10mm; }
+@page { size: A4; margin: 8mm 10mm; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -12,7 +12,7 @@ body {
 }
 
 .page {
-    width: 210mm; min-height: 297mm; margin: 6mm auto; padding: 9mm 10mm;
+    width: 210mm; min-height: 297mm; margin: 6mm auto; padding: 8mm 10mm;
     background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     break-after: page; page-break-after: always; position: relative;
 }
@@ -37,11 +37,11 @@ body {
 .gras { font-weight: 700; }
 
 /* ── En-tete ───────────────────────────────────────── */
-.entete { display: flex; gap: 4mm; align-items: flex-start; margin-bottom: 3mm; }
-.logo { width: 27mm; height: auto; }
-.entete-texte { flex: 1; text-align: center; color: #2a62b4; font-weight: 700; font-size: 9.5pt; line-height: 1.25; }
+.entete { display: flex; gap: 4mm; align-items: flex-start; margin-bottom: 1.5mm; }
+.logo { width: 21mm; height: auto; }
+.entete-texte { flex: 1; text-align: center; color: #2a62b4; font-weight: 700; font-size: 9.5pt; line-height: 1.18; }
 .entete-texte .federation { font-size: 14pt; color: #2a62b4; white-space: nowrap; letter-spacing: -0.1pt; }
-.entete-texte .cd { margin-top: 3mm; font-size: 12pt; color: #2a62b4; }
+.entete-texte .cd { margin-top: 1.5mm; font-size: 12pt; color: #2a62b4; }
 .entete-texte .cd .val {
     color: #000; font-weight: 500; display: inline-block; min-width: 12mm; text-align: center;
     border-bottom: 1px dotted #000; margin-right: 2mm;
@@ -50,13 +50,13 @@ body {
 
 .cadre-titre {
     border: 1px solid #1B3A6B; text-align: center; font-weight: 700; font-size: 12pt;
-    color: #1B3A6B; padding: 0.6mm 0; margin: 2mm 0 3mm;
+    color: #1B3A6B; padding: 0.4mm 0; margin: 1mm 0 2mm;
 }
 
 /* ── Lignes de formulaire « Libelle : ........ » ───── */
-.lf { display: flex; align-items: baseline; gap: 1.5mm; min-height: 5.6mm; }
+.lf { display: flex; align-items: baseline; gap: 1.5mm; min-height: 4.8mm; }
 .lf .lib { flex: 0 0 46mm; text-align: right; white-space: nowrap; }
-.lf .val.pointille { flex: 1; border-bottom: 1px dotted #000; min-height: 4.6mm; line-height: 1.15; padding-left: 1mm; }
+.lf .val.pointille { flex: 1; border-bottom: 1px dotted #000; min-height: 4.2mm; line-height: 1.15; padding-left: 1mm; }
 .lf.sans-lib .lib { visibility: hidden; }
 .lf.court .val.pointille { flex: 0 0 60mm; }
 .lf2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
@@ -65,13 +65,13 @@ body {
 .lf3 { display: grid; grid-template-columns: 1.15fr 0.8fr 1.3fr; gap: 1mm; }
 .lf3 .lf .lib { flex: 0 0 auto; }
 .lf3 .lf:first-child .lib { flex-basis: 34mm; }
-.bloc-infos { margin-bottom: 3mm; }
-.espace { height: 3mm; }
+.bloc-infos { margin-bottom: 1.5mm; }
+.espace { height: 2mm; }
 .nature .choix, .synthese .choix { flex: 1; display: flex; gap: 12mm; padding-left: 8mm; }
 .entoure { border: 1.3px solid #000; border-radius: 50%; padding: 0 2mm; margin: 0 -2.3mm; }
 
-.sous-titre { font-weight: 700; margin-top: 2.5mm; }
-.chef-poste { margin: 0.5mm 0 2mm; }
+.sous-titre { font-weight: 700; margin-top: 1.5mm; }
+.chef-poste { margin: 0 0 1mm; }
 .chef-poste .lib { flex-basis: 46mm; font-size: 12pt; }
 .lots .lib { flex-basis: 46mm; }
 .lot { display: inline-flex; gap: 1mm; align-items: baseline; margin-right: 6mm; }
@@ -79,31 +79,31 @@ body {
 
 /* ── Tableau des equipes ───────────────────────────── */
 table { width: 100%; border-collapse: collapse; }
-.equipes { margin: 1mm 0 2mm; font-size: 10pt; }
+.equipes { margin: 0.5mm 0 1mm; font-size: 10pt; }
 .equipes col.c1 { width: 38mm; }
-.equipes th, .equipes td { border: 1px solid #000; height: 6.1mm; padding: 0 1.5mm; }
+.equipes th, .equipes td { border: 1px solid #000; height: 4.9mm; padding: 0 1.5mm; }
 .equipes thead th { font-size: 9pt; text-align: center; }
 .equipes tbody th { font-size: 9pt; text-align: center; font-weight: 700; }
 .equipes td { font-family: Inter, Arial, sans-serif; font-size: 9.5pt; }
 
 /* ── Synthese, observations, signatures ────────────── */
-.cadre { border: 1px solid #000; padding: 1mm 3mm 2mm; margin-top: 2.5mm; }
-.cadre-sous-titre { text-align: center; font-weight: 700; font-size: 12pt; margin-bottom: 1mm; }
+.cadre { border: 1px solid #000; padding: 0.6mm 3mm 1.5mm; margin-top: 2mm; }
+.cadre-sous-titre { text-align: center; font-weight: 700; font-size: 12pt; margin-bottom: 0.3mm; }
 .synthese .lf .lib { flex-basis: 42mm; }
 .synthese .lf .val.pointille { flex: 0 0 32mm; }
 .observations .ligne-obs {
-    border-bottom: 1px dotted #000; min-height: 6mm; font-family: Inter, Arial, sans-serif; font-size: 10pt;
-    line-height: 1.3; padding: 1mm 1mm 0;
+    border-bottom: 1px dotted #000; min-height: 5.4mm; font-family: Inter, Arial, sans-serif; font-size: 10pt;
+    line-height: 1.3; padding: 0.8mm 1mm 0;
 }
-.signatures { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 2mm; }
-.sig { display: block; margin: 1mm auto 0; width: 62mm; height: 20mm; }
+.signatures { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 1.5mm; break-inside: avoid; page-break-inside: avoid; }
+.sig { display: block; margin: 0.5mm auto 0; width: 56mm; height: 15mm; }
 .sig path { fill: none; stroke: #0f172a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .nom-signataire { font-family: Inter, Arial, sans-serif; font-size: 9pt; }
 
 /* ── Feuille de presence ───────────────────────────── */
 .presence th, .presence td { border: 1px solid #000; }
 .presence th { font-size: 10pt; font-weight: 700; padding: 0.6mm; }
-.presence td { height: 18.5mm; padding: 0 3mm; font-family: Inter, Arial, sans-serif; font-size: 11pt; width: 60%; }
+.presence td { height: 17mm; padding: 0 3mm; font-family: Inter, Arial, sans-serif; font-size: 11pt; width: 60%; }
 .presence td + td { width: 40%; }
 .presence .sig { width: 58mm; height: 16mm; }
 
