@@ -90,7 +90,8 @@ export class Poste extends EventTarget {
         return this.liste("evenement").sort((a, b) => (a.donnees.h_debut || "").localeCompare(b.donnees.h_debut || ""));
     }
     membres() {
-        return this.liste("membre").sort((a, b) => (a.donnees.nom || "").localeCompare(b.donnees.nom || ""));
+        return this.liste("membre").sort((a, b) => (a.donnees.nom || "").localeCompare(b.donnees.nom || "")
+            || (a.donnees.prenom || "").localeCompare(b.donnees.prenom || ""));
     }
     photosDe(elementId) {
         return [...this.photos.values()].filter((ph) => ph.element_id === elementId && !ph.supprime);

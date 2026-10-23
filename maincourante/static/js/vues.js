@@ -365,7 +365,8 @@ export async function vueEquipe({ vue, signal, poste }) {
                     ? h("button", { type: "button", class: "btn btn-ghost btn-sm", title: "Signé", onclick: () => !poste.verrouille && signerPresence(poste, m) },
                         apercuSignature(md.signature))
                     : h("button", { type: "button", class: "btn btn-outline btn-sm", "data-c": "blue", disabled: poste.verrouille,
-                        onclick: () => signerPresence(poste, m) }, icone("pen"), " Signer")) : null,
+                        title: "Faire signer la feuille de présence", onclick: () => signerPresence(poste, m) },
+                        icone("pen"), h("span", { class: "masque-mobile" }, " Signer"))) : null,
                 poste.verrouille ? null : h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Retirer", onclick: async () => {
                     if (await confirmer("Retirer de l'équipe ?", nomComplet(md), { libelle: "Retirer", danger: true })) poste.supprimer("membre", m.id);
                 } }, icone("x-lg")));
@@ -506,7 +507,8 @@ export async function vuePoste({ vue, signal, poste }) {
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("truck"), "Véhicules"), listeImmat, lignesVehicules),
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("box-seam"), "Matériel"),
             h("div", { class: "label" }, "Nombre de lots"),
-            h("div", { class: "ligne-flex mb" }, ["a", "b", "c"].map((l) => h("div", { class: "ligne-flex" }, h("b", null, l.toUpperCase()), stepper("lots_" + l)))),
+            h("div", { class: "lots mb" }, ["a", "b", "c"].map((l) => h("div", { class: "lot" },
+                h("span", { class: "lot-nom" }, "Lot " + l.toUpperCase()), stepper("lots_" + l)))),
             champ("Autres", autres, { facultatif: true })),
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("calculator"), "Synthèse"),
             zoneSynthese, lecture ? null : h("p", { class: "aide" }, "Calculée automatiquement. Touchez une case pour la corriger.")),

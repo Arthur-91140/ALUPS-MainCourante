@@ -503,10 +503,22 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
 .membre-nom { flex: 1; min-width: 0; font-weight: 600; }
 .membre-nom small { display: block; color: var(--g500); font-weight: 500; }
 .membre .select { width: auto; min-height: 38px; padding: 0.3rem 2rem 0.3rem 0.6rem; font-size: 0.85rem; }
+/* Sur telephone : le nom sur sa ligne, les reglages en dessous */
+@media (max-width: 600px) {
+    .membre { flex-wrap: wrap; row-gap: 0.45rem; }
+    .membre-nom { flex: 1 1 100%; }
+    .membre .select:first-of-type { flex: 1 1 0; min-width: 0; }
+    .masque-mobile { display: none; }
+}
 
 .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--g200); border-radius: var(--radius-sm); overflow: hidden; }
 .stepper button { width: 42px; height: 42px; border: none; background: var(--g50); font-size: 1.2rem; cursor: pointer; color: var(--blue); }
 .stepper output { min-width: 42px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lots { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0.5rem; }
+.lot { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.lot-nom { font-size: 0.78rem; font-weight: 700; color: var(--g600); }
+.lots .stepper button { width: 34px; }
+.lots .stepper output { min-width: 28px; }
 
 /* ── Journal ───────────────────────────────────────── */
 
