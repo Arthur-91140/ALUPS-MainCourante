@@ -10,9 +10,11 @@ l'historique.
 import json
 import re
 
+from flask import current_app
+
 from .db import maintenant, transaction
 from .modele import (CHAMPS_SIGNATURE, CHAMPS_VALIDATION, TYPES_ELEMENTS,
-                     ChampInvalide, valider_champs)
+                     ChampInvalide, date_trop_lointaine, valider_champs)
 
 RE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 OPS_MAX = 200
@@ -65,6 +67,8 @@ def appliquer_une(db, poste, acces, op):
     if type_ == "poste":
         if action == "maj":
             champs = valider_champs("poste", op.get("champs"))
+            if champs.get("date") and date_trop_lointaine(champs["date"], current_app.config["PREPARATION_MAX_JOURS"]):
+                raise Refus("invalide", f"Une main courante se prépare au plus {current_app.config['PREPARATION_MAX_JOURS']} jours à l'avance.")
             avant = json.loads(db.execute("SELECT donnees FROM postes WHERE id = ?",
                                           (poste_id,)).fetchone()[0])
             diff = _diff(avant, champs)

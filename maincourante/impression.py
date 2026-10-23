@@ -4,16 +4,14 @@ imprimees."""
 
 import json
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
 
 from markupsafe import Markup, escape
 
-from .modele import LIBELLES_FONCTION, age, heure_courte, synthese
+from .modele import LIBELLES_FONCTION, PARIS, age, heure_courte, synthese
 
 LIGNES_PAR_PAGE_MC = 44        # lignes de texte d'une page « Main courante »
 CARACTERES_PAR_LIGNE = 92      # largeur utile de la colonne Observations
 PRESENCE_PAR_PAGE = 10
-PARIS = ZoneInfo("Europe/Paris")  # les horodatages sont stockes en UTC
 
 
 def _heure_paris(iso):

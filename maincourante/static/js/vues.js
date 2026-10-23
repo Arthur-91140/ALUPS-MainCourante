@@ -2,7 +2,7 @@
 
 import { bilansDuPoste, champsCreation, choisirBilan } from "./bilans.js";
 import { apercuSignature, zoneSignature } from "./signature.js";
-import { champ, combinerHeure, confirmer, dateFr, debounce, dureeDepuis, feuille, h, heureCourte,
+import { aujourdhui, champ, combinerHeure, confirmer, dateFr, debounce, dureeDepuis, feuille, h, heureCourte,
          heureDe, icone, maintenantLocal, nomComplet, segments, toast, vibrer, vider } from "./ui.js";
 
 const FONCTIONS = [["chef", "Chef"], ["equipier", "Équipier secouriste"], ["secouriste", "Secouriste"],
@@ -158,6 +158,14 @@ export async function vuePosteAccueil({ vue, signal, poste }) {
                 "Main courante validée sur ce téléphone : en attente d'envoi au serveur.") : null,
             poste.p.statut === "validee" ? h("div", { class: "alert alert-success" }, icone("patch-check"),
                 "Main courante validée : plus aucune modification possible.") : null,
+            d.date > aujourdhui() && !poste.verrouille ? h("div", { class: "alert alert-info preparation" }, icone("calendar-event"),
+                h("div", { class: "grandit" },
+                    h("div", null, h("b", null, `Main courante préparée pour le ${dateFr(d.date)}.`),
+                        " D'ici là, complétez l'équipe, les véhicules et les bilans personnalisés."),
+                    h("div", { class: "rangee-btn mt" },
+                        h("a", { class: "btn btn-outline btn-sm", "data-c": "blue", href: `#/p/${poste.id}/equipe` }, icone("people"), " Équipe"),
+                        h("a", { class: "btn btn-outline btn-sm", "data-c": "blue", href: `#/p/${poste.id}/poste` }, icone("truck"), " Véhicules"),
+                        h("a", { class: "btn btn-outline btn-sm", "data-c": "blue", href: `#/p/${poste.id}/bilans` }, icone("ui-checks-grid"), " Bilans")))) : null,
             h("div", { class: "section" },
                 h("div", { class: "poste-tete" },
                     h("div", { class: "poste-tete-corps" },

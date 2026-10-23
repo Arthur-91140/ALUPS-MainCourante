@@ -28,6 +28,7 @@ class Config:
     # Retention (demandes d'Arthur)
     PURGE_APRES_IMPRESSION_JOURS = 30
     POSTE_VIDE_HEURES = 24            # poste cree sur place reste vide
+    PREPARATION_MAX_JOURS = 60        # un chef prepare sa main courante au plus 2 mois avant
 
     # Limites anti-abus
     CODE_ESSAIS_MAX = 10              # codes faux par IP et par fenetre

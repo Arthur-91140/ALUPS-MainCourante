@@ -5,7 +5,10 @@ inconnu, trop long ou mal forme est refuse, on ne stocke jamais de JSON libre.
 """
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+PARIS = ZoneInfo("Europe/Paris")  # les horodatages sont stockes en UTC
 
 
 class ChampInvalide(ValueError):
@@ -504,3 +507,15 @@ def heure_courte(dh):
     except ValueError:
         return ""
     return f"{t.hour}h{t.minute:02d}"
+
+
+def aujourdhui_paris():
+    return datetime.now(PARIS).date()
+
+
+def date_trop_lointaine(iso, jours_max):
+    """Une main courante se prepare au plus `jours_max` jours a l'avance."""
+    try:
+        return date.fromisoformat(iso) > aujourdhui_paris() + timedelta(days=jours_max)
+    except (TypeError, ValueError):
+        return False

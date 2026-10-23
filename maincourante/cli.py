@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import click
 
 from .db import chemin_base, connecter
+from .modele import aujourdhui_paris
 
 
 def _iso(delta):
@@ -16,7 +17,9 @@ def _iso(delta):
 def purger(app, journal=print):
     """Suppression definitive :
     - mains courantes imprimees depuis 30 jours ;
-    - postes crees sur place restes vides (ni intervention ni evenement) 24 h ;
+    - postes crees par un chef restes vides (ni intervention ni evenement)
+      24 h apres leur creation et une fois leur date passee : un chef peut
+      preparer sa main courante a l'avance ;
     - acces, sessions et traces techniques perimes."""
     conf = app.config
     db = connecter(chemin_base(app))
@@ -26,11 +29,13 @@ def purger(app, journal=print):
         a_purger = [r[0] for r in db.execute(
             "SELECT id FROM postes WHERE statut = 'validee' AND imprime_le IS NOT NULL AND purge_le <= ?",
             (maintenant_iso,))]
+        aujourdhui = aujourdhui_paris().isoformat()
         vides = [r[0] for r in db.execute(
-            "SELECT id FROM postes p WHERE origine = 'terrain' AND statut != 'validee' AND cree_le < ? "
+            "SELECT id, donnees FROM postes p WHERE origine = 'terrain' AND statut != 'validee' AND cree_le < ? "
             "AND NOT EXISTS (SELECT 1 FROM elements e WHERE e.poste_id = p.id "
             "AND e.type IN ('intervention', 'evenement') AND e.supprime = 0)",
-            (_iso(timedelta(hours=conf["POSTE_VIDE_HEURES"])),))]
+            (_iso(timedelta(hours=conf["POSTE_VIDE_HEURES"])),))
+            if (json.loads(r[1]).get("date") or "") < aujourdhui]
         for poste_id in a_purger + vides:
             effacer_poste(db, conf["DATA_DIR"], poste_id)
         # Les telephones perdent l'acces aux mains courantes validees

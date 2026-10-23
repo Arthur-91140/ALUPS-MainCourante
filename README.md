@@ -8,8 +8,9 @@ de présence des intervenants* et *Main courante*.
 ## Fonctionnement
 
 - **Lien unique** : `https://arthur.pruvost-rivière.fr/ALUPS-MainCourante/`
-- **Créer une main courante** sur place (préremplie si le poste existe dans
-  ALUPS-OPE) : l'application donne un **code d'accès** `XXXX-XXXX` et un QR code.
+- **Créer une main courante** sur place ou jusqu'à 2 mois à l'avance (préremplie
+  si le poste existe dans ALUPS-OPE) : l'application donne un **code d'accès**
+  `XXXX-XXXX` et un QR code.
 - **Rejoindre** avec le code (ou en scannant le QR), choisir *Chef de poste* ou
   *Équipier*, puis son nom dans la liste des bénévoles.
 - **Interventions** : identité (âge calculé, représentant légal si mineur,
@@ -36,8 +37,9 @@ de présence des intervenants* et *Main courante*.
   préparation d'un poste avec code donné à l'avance, import des participants,
   impression A4, bibliothèque des bilans, paramètres (motifs, gestes,
   événements).
-- **Purge** : suppression définitive 30 jours après l'impression ; un poste
-  créé sur place sans intervention ni événement est supprimé au bout de 24 h.
+- **Purge** : suppression définitive 30 jours après l'impression ; une main
+  courante créée par un chef et restée sans intervention ni événement est
+  supprimée 24 h après sa création, une fois la date du poste passée.
 
 ## Sécurité
 

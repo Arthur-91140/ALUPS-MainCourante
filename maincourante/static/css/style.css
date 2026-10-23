@@ -669,3 +669,4 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
 .bloc-carte { gap: 0.4rem; padding-right: 0.4rem; }
 .bloc-carte .btn-sm { padding: 0.35rem 0.5rem; }
 .bloc-carte.bloc-titre { background: var(--blue-50); }
+.preparation .rangee-btn > .btn { flex: 0 1 auto; }

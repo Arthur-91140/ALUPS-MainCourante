@@ -9,7 +9,7 @@ from flask import Blueprint, current_app, g, jsonify, request, send_file
 
 from . import parametres
 from .db import get_db, maintenant, transaction
-from .modele import ChampInvalide, valider_champs
+from .modele import ChampInvalide, date_trop_lointaine, valider_champs
 from .securite import (acces_poste, api_erreur, api_protegee, appareil_courant,
                        compte_recent, creer_appareil, generer_code, ip_client,
                        normaliser_code, noter, origine_valide)
@@ -153,6 +153,9 @@ def creer_poste():
         champs = valider_champs("poste", corps.get("champs") or {})
     except ChampInvalide as e:
         return api_erreur(str(e))
+    jours_max = current_app.config["PREPARATION_MAX_JOURS"]
+    if champs.get("date") and date_trop_lointaine(champs["date"], jours_max):
+        return api_erreur(f"Une main courante se prépare au plus {jours_max} jours à l'avance.")
     personne = str(corps.get("personne") or "")[:120].strip()
     ope = None
     if corps.get("ope_poste_id") is not None:

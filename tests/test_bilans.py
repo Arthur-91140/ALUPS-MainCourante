@@ -1,6 +1,7 @@
-"""Bilans personnalises et bibliotheque commune."""
+"""Bilans personnalises, bibliotheque commune et preparation a l'avance."""
 
 import uuid
+from datetime import date, datetime, timedelta, timezone
 
 from conftest import ORIGINE
 from test_admin import connecter_admin
@@ -144,3 +145,22 @@ def test_bibliotheque_limitee(app, tel):
         assert tel.post(url, json={"nom": f"Bilan {i}", "blocs": BLOCS}).status_code == 201
     assert tel.post(url, json={"nom": "Bilan 3", "blocs": BLOCS}).status_code == 429
 
+
+def test_preparation_a_l_avance(app, tel):
+    dans = lambda jours: (date.today() + timedelta(days=jours)).isoformat()  # noqa: E731
+    rep = tel.post("/api/postes", json={"id": str(uuid.uuid4()), "champs": {
+        "manif_nature": "Trop tôt", "manif_lieu": "Stade", "date": dans(75), "nature": "DPS", "presence": "papier"}})
+    assert rep.status_code == 400
+    futur_id, _ = _ouvrir(tel, date=dans(20))
+    rep = tel.sync(futur_id, [{"action": "maj", "type": "poste", "id": futur_id, "champs": {"date": dans(90)}}])
+    assert rep.json["resultats"][0]["raison"] == "invalide"
+    _bilan(tel, futur_id)                    # preparee : un bilan mais aucune intervention
+    passe_id, _ = _ouvrir(tel, date=dans(-2))
+
+    from maincourante.cli import purger
+    from maincourante.db import chemin_base, connecter
+    db = connecter(chemin_base(app))
+    vieux = (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%S")
+    db.execute("UPDATE postes SET cree_le = ?", (vieux,))
+    assert purger(app, journal=lambda *_: None) == (0, 1)
+    assert [r[0] for r in db.execute("SELECT id FROM postes")] == [futur_id]

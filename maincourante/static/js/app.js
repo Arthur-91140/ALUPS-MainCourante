@@ -314,6 +314,9 @@ async function vueCreer({ vue, signal }) {
             const manque = [["manif_nature", "la nature de la manifestation"], ["manif_lieu", "le lieu"], ["date", "la date"],
                 ["nature", "la nature du DPS"], ["presence", "le type de feuille de présence"]].filter(([k]) => !d[k]);
             if (manque.length) return toast("Indiquez " + manque.map((m) => m[1]).join(", ") + ".", "warning");
+            const limite = new Date(Date.now() + 60 * 864e5);
+            const max = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, "0")}-${String(limite.getDate()).padStart(2, "0")}`;
+            if (d.date > max) return toast("Une main courante se prépare au plus 2 mois à l'avance.", "warning");
             bouton.disabled = true;
             const champs = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v !== undefined));
             try {
@@ -335,7 +338,9 @@ async function vueCreer({ vue, signal }) {
                 toast(err.message, "error");
                 bouton.disabled = false;
             }
-        } }, h("div", { class: "fsec" }, icone("file-earmark-text"), "Données du poste"), formulaire, bouton));
+        } }, h("div", { class: "fsec" }, icone("file-earmark-text"), "Données du poste"),
+            h("p", { class: "aide mb" }, "Vous pouvez la préparer jusqu'à 2 mois à l'avance : équipe, véhicules et bilans personnalisés."),
+            formulaire, bouton));
 
     // Postes prevus dans ALUPS-OPE aujourd'hui : un toucher preremplit
     try {
