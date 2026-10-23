@@ -1,0 +1,19 @@
+[Unit]
+Description=ALUPS-MainCourante : suppression des données arrivées à échéance
+
+[Service]
+Type=oneshot
+User=alups-mc
+Group=alups-mc
+WorkingDirectory=/opt/alups-maincourante/courante
+EnvironmentFile=/etc/alups-maincourante/env
+ExecStart=/opt/alups-maincourante/venv/bin/flask --app wsgi purger
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/alups-maincourante
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
