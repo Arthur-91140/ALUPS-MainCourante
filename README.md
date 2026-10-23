@@ -42,7 +42,7 @@ de présence des intervenants* et *Main courante*.
 - Photos ouvertes et ré-encodées par Pillow (métadonnées GPS supprimées), hors
   de la racine web, droits 600.
 - En-têtes : CSP stricte sans script en ligne, `X-Frame-Options: DENY`,
-  `Referrer-Policy: no-referrer`, HSTS (nginx).
+  `Referrer-Policy: same-origin`, HSTS (nginx).
 - Historique de toutes les modifications (qui, quand, avant/après).
 - Administration : lien à usage unique signé par OPE (HMAC-SHA256, 2 min,
   anti-rejeu), session courte (1 h, 20 min d'inactivité).

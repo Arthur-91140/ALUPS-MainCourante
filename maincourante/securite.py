@@ -72,7 +72,9 @@ def entetes(reponse):
     h.setdefault("Content-Security-Policy", CSP)
     h["X-Content-Type-Options"] = "nosniff"
     h["X-Frame-Options"] = "DENY"
-    h["Referrer-Policy"] = "no-referrer"
+    # « same-origin » et non « no-referrer » : avec ce dernier, le navigateur
+    # envoie « Origin: null » sur les formulaires, qui seraient alors refuses.
+    h["Referrer-Policy"] = "same-origin"
     h["Cross-Origin-Opener-Policy"] = "same-origin"
     h["Cross-Origin-Resource-Policy"] = "same-origin"
     h["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
