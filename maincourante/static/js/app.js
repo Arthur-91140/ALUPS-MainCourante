@@ -7,6 +7,7 @@ import { ErreurApi, HorsLigne, Poste, RACINE, appel, creerPosteLocal, enregistre
 import { aujourdhui, champ, confirmer, dateFr, feuille, h, icone, interrupteur, nomComplet,
          segments, toast, vider } from "./ui.js";
 import { champsPage1, vueEquipe, vueJournal, vuePoste, vuePosteAccueil } from "./vues.js";
+import { vueBilans, vueEditeurBilan } from "./bilans.js";
 import { vueIntervention } from "./intervention.js";
 import { vueValidation } from "./validation.js";
 
@@ -29,6 +30,8 @@ const ROUTES = [
     [new RegExp(`^p/${ID}/journal$`), vueJournal, true],
     [new RegExp(`^p/${ID}/equipe$`), vueEquipe, true],
     [new RegExp(`^p/${ID}/poste$`), vuePoste, true],
+    [new RegExp(`^p/${ID}/bilans$`), vueBilans, true],
+    [new RegExp(`^p/${ID}/bilans/${ID}$`), vueEditeurBilan, true],
     [new RegExp(`^p/${ID}/valider$`), vueValidation, true],
     [new RegExp(`^p/${ID}/partage$`), vuePartage, true],
 ];
@@ -199,6 +202,7 @@ menuBtn.addEventListener("click", () => {
         lien(`#/p/${p.id}/qui`, "person-badge", "Changer d'identité"),
         lien(`#/p/${p.id}/partage`, "qr-code", "Code d'accès du poste"),
         lien(`#/p/${p.id}/poste`, "file-earmark-text", "Infos et synthèse"),
+        lien(`#/p/${p.id}/bilans`, "ui-checks-grid", "Bilans personnalisés"),
         p.estChef ? lien(`#/p/${p.id}/valider`, "patch-check", "Valider la main courante") : null,
         lien("#/", "house", "Mes postes"),
         h("button", { type: "button", class: "item danger", onclick: async () => {

@@ -24,6 +24,7 @@
         <nav class="admin-nav">
             <a href="{{ url_for('admin.liste') }}" class="btn btn-sm btn-outline" data-c="blue"><i class="bi bi-list-ul"></i><span> Mains courantes</span></a>
             <a href="{{ url_for('admin.preparer_poste') }}" class="btn btn-sm btn-outline" data-c="blue"><i class="bi bi-plus-circle"></i><span> Préparer</span></a>
+            <a href="{{ url_for('admin.bilans') }}" class="btn btn-sm btn-outline" data-c="blue"><i class="bi bi-ui-checks-grid"></i><span> Bilans</span></a>
             <a href="{{ url_for('admin.reglages') }}" class="btn btn-sm btn-outline" data-c="blue"><i class="bi bi-gear"></i><span> Paramètres</span></a>
             <form method="post" action="{{ url_for('admin.deconnexion') }}" class="en-ligne">
                 <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">

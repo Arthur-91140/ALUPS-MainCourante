@@ -69,3 +69,9 @@ details.section[open] > summary { margin-bottom: 0.8rem; }
     .admin-nav span { display: none; }
     .topbar-tag { display: none; }
 }
+
+/* ── Bibliotheque des bilans ───────────────────────── */
+.bilan-admin-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.6rem; }
+.bilan-admin-tete h2 { font-size: 1.05rem; color: var(--blue); }
+.blocs-admin { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; }
+.blocs-admin li.titre { list-style: none; margin: 0.5rem 0 0 -1.3rem; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--blue); }

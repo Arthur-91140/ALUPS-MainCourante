@@ -1,6 +1,7 @@
 // Validation de fin de poste : verifications, presence, signature du chef,
 // signature de l'organisateur (qui ne voit que la synthese), verrouillage.
 
+import { manquantsBilan } from "./bilans.js";
 import { apercuSignature, zoneSignature } from "./signature.js";
 import { casesSynthese } from "./vues.js";
 import { identiteManquante } from "./intervention.js";
@@ -53,6 +54,11 @@ export async function vueValidation({ vue, signal, poste }) {
         else lignes.push(ligne("ok", `${membres.length} intervenant(s) dans l'équipe.`));
         const incompletes = inters.filter((i) => identiteManquante(i.donnees, d.date).length);
         if (incompletes.length) lignes.push(ligne("attention", `${incompletes.length} identité(s) incomplète(s) : N° ${incompletes.map((i) => i.numero || "…").join(", ")}.`));
+        const bilansIncomplets = inters.filter((i) => {
+            const bilan = i.donnees.bilan_id && !i.donnees.fiche_bilan ? poste.elements.get(i.donnees.bilan_id) : null;
+            return bilan && manquantsBilan(bilan, i.donnees).length;
+        });
+        if (bilansIncomplets.length) lignes.push(ligne("attention", `${bilansIncomplets.length} bilan(s) avec des champs à recueillir vides : N° ${bilansIncomplets.map((i) => i.numero || "…").join(", ")}.`));
         const autres = (poste.contexte.appareils || []).filter((a) => a.personne && a.personne !== poste.moi.personne
             && Date.now() - new Date(a.vu_le).getTime() > 10 * 60000);
         for (const a of autres) lignes.push(ligne("attention", `${a.personne} n'a pas synchronisé depuis ${new Date(a.vu_le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} : ses saisies faites hors ligne seront refusées après la validation.`));

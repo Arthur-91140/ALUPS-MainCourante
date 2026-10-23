@@ -86,6 +86,22 @@ def _texte_depart(d):
     return "Départ non renseigné"
 
 
+def valeur_affichee(val):
+    """Valeur d'un bilan personnalise : '38,4 °C', 'Compresses ×2, Sucre'."""
+    v = val.get("v")
+    if isinstance(v, list):
+        v = ", ".join(e if isinstance(e, str) else (f"{e[0]} ×{e[1]}" if e[1] > 1 else e[0]) for e in v)
+    v = (v or "").strip()
+    if v and val.get("u"):
+        v = f"{v} {val['u']}"
+    return v
+
+
+def texte_valeur(val):
+    v = valeur_affichee(val)
+    return f"{val.get('l') or 'Valeur'} : {v}" if v else ""
+
+
 def lignes_intervention(d, jour):
     """Lignes de la colonne Observations : [(gauche, droite, classe)]."""
     lignes = []
@@ -122,6 +138,10 @@ def lignes_intervention(d, jour):
             for i, para in enumerate(d["detail"].split("\n")):
                 if para.strip():
                     lignes.append(((("• " if not motifs and i == 0 else "") + para.strip()), "", "puce"))
+        for val in d.get("valeurs") or []:
+            for i, para in enumerate(texte_valeur(val).split("\n")):
+                if para.strip():
+                    lignes.append(((("• " if i == 0 else "") + para.strip()), "", "puce"))
         if d.get("gestes"):
             lignes.append(("→ Gestes effectués : " + " + ".join(g.lower() if i else g for i, g in enumerate(d["gestes"])),
                            "", "geste"))

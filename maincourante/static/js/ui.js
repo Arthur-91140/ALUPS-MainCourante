@@ -119,6 +119,71 @@ export function interrupteur(libelle, sous, coche, onchange) {
     return el;
 }
 
+// ── Listes de boutons ───────────────────────────────────────────────────
+
+// Un seul choix ; toucher le bouton actif le desactive.
+export function choixUnique(options, valeur, onchange, classe = "") {
+    const el = h("div", { class: "chips" });
+    const maj = (v) => el.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.v === v));
+    for (const [v, lib] of options) {
+        el.append(h("button", { type: "button", class: "chip " + classe, dataset: { v }, "aria-pressed": v === valeur,
+            onclick: () => { const nv = el.querySelector(`[data-v="${CSS.escape(v)}"]`).getAttribute("aria-pressed") === "true" ? "" : v; maj(nv); onchange(nv); } }, lib));
+    }
+    el.majValeur = maj;
+    return el;
+}
+
+export function choixMultiples(options, valeurs, onchange, classe = "") {
+    const choisis = new Set(valeurs || []);
+    const el = h("div", { class: "chips" });
+    const toutes = [...new Set([...options, ...(valeurs || [])])];
+    for (const v of toutes) {
+        el.append(h("button", { type: "button", class: "chip " + classe, "aria-pressed": choisis.has(v), dataset: { v }, onclick: (e) => {
+            if (choisis.has(v)) choisis.delete(v); else choisis.add(v);
+            e.currentTarget.setAttribute("aria-pressed", choisis.has(v));
+            vibrer();
+            onchange(toutes.filter((x) => choisis.has(x)));
+        } }, v));
+    }
+    el.majValeur = (vals) => {
+        choisis.clear();
+        (vals || []).forEach((x) => choisis.add(x));
+        el.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", choisis.has(c.dataset.v)));
+    };
+    return el;
+}
+
+// Choix multiple avec quantite : valeur [[option, quantite], ...]. Un
+// toucher choisit (x1), + et - ajustent, - a 1 retire.
+export function choixQuantites(options, valeurs, onchange) {
+    const qte = new Map((valeurs || []).map(([o, q]) => [o, q]));
+    const toutes = [...new Set([...options, ...qte.keys()])];
+    const el = h("div", { class: "chips" });
+    const envoyer = () => onchange(toutes.filter((o) => qte.has(o)).map((o) => [o, qte.get(o)]));
+    const dessiner = () => vider(el, toutes.map((o) => {
+        const q = qte.get(o);
+        const changer = (delta) => {
+            const n = (qte.get(o) || 0) + delta;
+            if (n <= 0) qte.delete(o); else qte.set(o, Math.min(999, n));
+            vibrer();
+            dessiner();
+            envoyer();
+        };
+        if (!q) return h("button", { type: "button", class: "chip", "aria-pressed": false, onclick: () => changer(1) }, o);
+        return h("span", { class: "chip chip-qte", "aria-pressed": true },
+            h("button", { type: "button", class: "chip-qte-moins", "aria-label": `Retirer un ${o}`, onclick: () => changer(-1) }, "−"),
+            h("span", null, o, h("b", null, ` ×${q}`)),
+            h("button", { type: "button", class: "chip-qte-plus", "aria-label": `Ajouter un ${o}`, onclick: () => changer(1) }, "+"));
+    }));
+    dessiner();
+    el.majValeur = (vals) => {
+        qte.clear();
+        (vals || []).forEach(([o, q]) => qte.set(o, q));
+        dessiner();
+    };
+    return el;
+}
+
 // ── Dates et heures (heure locale du telephone) ─────────────────────────
 
 const deux = (n) => String(n).padStart(2, "0");

@@ -109,7 +109,9 @@
         {% if i.remarque %}<p class="petit">Remarque : {{ i.remarque }}</p>{% endif %}
         {% if i.fiche_bilan %}<p><b>Voir fiche bilan</b></p>{% else %}
         <p>{% if i.motifs %}<b>Motif :</b> {{ i.motifs|join(', ') }}{% endif %}{% if i.detail %}<br><span class="multiligne">{{ i.detail }}</span>{% endif %}</p>
+        {% for v in i.valeurs or [] %}{% set t = v|valeur_bilan %}{% if t %}<p><b>{{ v.l }} :</b> <span class="multiligne">{{ t }}</span></p>{% endif %}{% endfor %}
         {% if i.gestes %}<p><b>Gestes :</b> {{ i.gestes|join(' + ') }}</p>{% endif %}{% endif %}
+        {% if i.bilan_nom %}<p class="petit muted">Bilan personnalisé : {{ i.bilan_nom }}</p>{% endif %}
         {% if i.depart_mode == 'EVAC' %}<p class="petit">Évacuation {{ i.evac_vecteur_autre if i.evac_vecteur == 'Autre' else i.evac_vecteur }}{% if i.evac_destination %} vers {{ i.evac_destination }}{% endif %}</p>{% endif %}
         <p class="petit muted">Saisie : {{ e.cree_par }}{% if e.modifie_par != e.cree_par %} · modifiée par {{ e.modifie_par }}{% endif %}</p>
         {% if photos.get(e.id) %}

@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Bilans{% endblock %}
+{% block content %}
+<div class="admin-barre"><h1><i class="bi bi-ui-checks-grid"></i> Bibliothèque des bilans</h1></div>
+<section class="section">
+    <p class="petit">Les chefs de poste y enregistrent leurs bilans personnalisés pour les réutiliser. Un bilan enregistré
+        ne change plus : on en fait une copie dans la main courante, que l'on adapte. Seuls les ROOT peuvent en retirer.
+        Aucune donnée de victime n'y figure. {{ modeles|length }} / {{ maxi }} bilan(s).</p>
+</section>
+{% for m in modeles %}
+<section class="section bilan-admin">
+    <div class="bilan-admin-tete">
+        <div>
+            <h2>{{ m.nom }}</h2>
+            <p class="petit muted">Enregistré le {{ m.cree_le|horodatage }}{% if m.auteur %} par {{ m.auteur }}{% endif %}</p>
+        </div>
+        <form method="post" action="{{ url_for('admin.supprimer_bilan', modele_id=m.id) }}"
+              data-confirmer="Retirer « {{ m.nom }} » de la bibliothèque ?">
+            <input type="hidden" name="_csrf" value="{{ csrf_admin() }}">
+            <button type="submit" class="btn btn-sm btn-outline" data-c="red"><i class="bi bi-trash"></i> Retirer</button>
+        </form>
+    </div>
+    <ul class="blocs-admin">
+        {% for b in m.blocs %}
+        <li class="{{ 'titre' if b.type == 'titre' }}">
+            <b>{{ b.libelle }}</b>
+            {% if b.type != 'titre' %}<span class="muted petit">{{ types[b.type] }}{% if b.type == 'choix' %} · {{ 'choix multiple' if b.multiple else 'choix unique' }}{% if b.quantites %} avec quantités{% endif %}{% if b.role %} · {{ 'motifs' if b.role == 'motifs' else 'gestes' }}{% endif %}{% endif %}{% if b.unite %} · {{ b.unite }}{% endif %}{% if b.recueillir %} · à recueillir{% endif %}</span>
+            {% if b.options %}<div class="petit">{{ b.options|join(' · ') }}</div>{% endif %}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% else %}
+<div class="vide">La bibliothèque est vide. Un chef de poste peut y enregistrer un bilan depuis sa main courante.</div>
+{% endfor %}
+{% endblock %}

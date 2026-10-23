@@ -99,6 +99,8 @@ def appliquer_une(db, poste, acces, op):
 
     if type_ not in TYPES_ELEMENTS:
         raise Refus("invalide", "Type inconnu.")
+    if type_ == "bilan" and acces["role"] != "chef":
+        raise Refus("droits", "Seul le chef de poste peut modifier les bilans.")
     element_id = op.get("id")
     if not id_valide(element_id):
         raise Refus("invalide", "Identifiant invalide.")

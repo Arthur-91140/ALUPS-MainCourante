@@ -1,5 +1,6 @@
 // Ecrans du poste : en cours, main courante (journal), equipe, poste.
 
+import { bilansDuPoste, champsCreation, choisirBilan } from "./bilans.js";
 import { apercuSignature, zoneSignature } from "./signature.js";
 import { champ, combinerHeure, confirmer, dateFr, debounce, dureeDepuis, feuille, h, heureCourte,
          heureDe, icone, maintenantLocal, nomComplet, segments, toast, vibrer, vider } from "./ui.js";
@@ -95,8 +96,17 @@ function fab(poste) {
 
 export async function nouvelleIntervention(poste) {
     vibrer();
-    const id = await poste.creer("intervention", { statut: "en_cours", h_arrivee: maintenantLocal() });
-    sessionStorage.setItem("nouvelle:" + id, "1");
+    const champs = { statut: "en_cours" };
+    if (bilansDuPoste(poste).length) {
+        const bilan = await choisirBilan(poste);
+        if (bilan === undefined) return;
+        if (bilan) Object.assign(champs, champsCreation(bilan));
+    }
+    champs.h_arrivee = maintenantLocal();
+    const id = await poste.creer("intervention", champs);
+    // Ce qui est rempli a la creation : sans autre saisie, l'intervention
+    // ouverte par erreur sera abandonnee
+    sessionStorage.setItem("nouvelle:" + id, JSON.stringify(champs));
     location.hash = `#/p/${poste.id}/i/${id}`;
 }
 
@@ -118,7 +128,8 @@ export function carteIntervention(poste, inter) {
             duree),
         h("div", { class: "carte-inter-pied" },
             h("span", null, icone("clock"), " ", heureCourte(d.h_arrivee)),
-            motifs.length ? h("span", null, motifs.slice(0, 3).join(", ")) : h("span", { class: "muted" }, "Motif à préciser"),
+            motifs.length ? h("span", null, motifs.slice(0, 3).join(", "))
+                : d.bilan_nom ? h("span", null, d.bilan_nom) : h("span", { class: "muted" }, "Motif à préciser"),
             nbPhotos ? h("span", null, icone("camera"), " ", nbPhotos) : null,
             terminee && d.depart_mode ? h("span", { class: "badge " + (d.depart_mode === "EVAC" ? "badge-rouge" : "badge-vert") }, d.depart_mode) : null,
             inter.cree_par ? h("span", null, icone("person"), " ", inter.cree_par.replace(/ \(.*\)$/, "")) : null));
@@ -265,7 +276,7 @@ export async function vueJournal({ vue, signal, poste }) {
                 h("div", { class: "entree-heure" }, heureCourte(d.h_arrivee)),
                 h("div", { class: "entree-corps" },
                     h("div", null, h("span", { class: "carte-inter-num" }, i.numero ? `N°${i.numero}` : "N°…"), " ", h("b", null, nomVictime(d))),
-                    h("small", null, [d.fiche_bilan ? "Voir fiche bilan" : (d.motifs || []).join(", "),
+                    h("small", null, [d.fiche_bilan ? "Voir fiche bilan" : (d.motifs || []).join(", ") || d.bilan_nom,
                         d.statut === "terminee" ? `${d.depart_mode || ""} à ${heureCourte(d.h_depart)}` : "en cours"].filter(Boolean).join(" · ")))) });
         }
         if (filtre !== "interventions") for (const e of poste.evenements()) {
@@ -502,8 +513,21 @@ export async function vuePoste({ vue, signal, poste }) {
         placeholder: "Déroulement du poste, incidents, remarques pour l'autorité d'emploi…" });
     observations.addEventListener("input", () => sauver({ observations: observations.value }));
 
+    const zoneBilans = h("div");
+    const dessinerBilans = () => {
+        const bilans = bilansDuPoste(poste);
+        vider(zoneBilans,
+            h("p", { class: "aide mb" }, bilans.length
+                ? `Proposés à chaque nouvelle intervention : ${bilans.map((b) => b.donnees.nom || "sans nom").join(", ")}.`
+                : poste.estChef ? "Composez les formulaires d'intervention de vos équipiers : motifs, gestes, matériel, constantes…"
+                    : "Aucun bilan : les interventions utilisent le formulaire standard."),
+            bilans.length || (poste.estChef && !lecture) ? h("a", { class: "btn btn-outline btn-bloc", "data-c": "blue", href: `#/p/${poste.id}/bilans` },
+                icone("ui-checks-grid"), poste.estChef && !lecture ? " Gérer les bilans" : " Voir les bilans") : null);
+    };
+    dessinerBilans();
     const formulaire = h("div", null,
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("file-earmark-text"), "Données du poste"), page1),
+        h("div", { class: "section" }, h("div", { class: "fsec" }, icone("ui-checks-grid"), "Bilans personnalisés"), zoneBilans),
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("truck"), "Véhicules"), listeImmat, lignesVehicules),
         h("div", { class: "section" }, h("div", { class: "fsec" }, icone("box-seam"), "Matériel"),
             h("div", { class: "label" }, "Nombre de lots"),
@@ -523,5 +547,6 @@ export async function vuePoste({ vue, signal, poste }) {
     poste.addEventListener("maj", (e) => {
         if (e.detail.poste) actualiserChamps(formulaire, poste.d);
         dessinerSynthese();
+        dessinerBilans();
     }, { signal });
 }

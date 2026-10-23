@@ -130,6 +130,17 @@ CREATE TABLE IF NOT EXISTS journal_admin (
     action      TEXT NOT NULL,
     cible       TEXT NOT NULL DEFAULT ''
 );
+
+-- Bibliotheque commune des bilans personnalises : definitions seulement,
+-- aucune donnee de victime. Un bilan enregistre ne change plus (on en fait
+-- une copie) ; seuls les ROOT en suppriment.
+CREATE TABLE IF NOT EXISTS bilans_modeles (
+    id       TEXT PRIMARY KEY,
+    nom      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    blocs    TEXT NOT NULL,
+    auteur   TEXT NOT NULL DEFAULT '',
+    cree_le  TEXT NOT NULL
+);
 """
 
 

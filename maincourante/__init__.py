@@ -90,7 +90,7 @@ def create_app(**surcharges):
 
     # Fichiers de l'application mis en cache par le service worker
     COQUILLE = ["css/style.css", "js/app.js", "js/idb.js", "js/sync.js", "js/ui.js",
-                "js/signature.js", "js/vues.js", "js/intervention.js", "js/validation.js",
+                "js/signature.js", "js/vues.js", "js/intervention.js", "js/validation.js", "js/bilans.js",
                 "fonts/inter.css", "fonts/inter-latin.woff2", "fonts/inter-latin-ext.woff2",
                 "fonts/bootstrap-icons.min.css", "fonts/bootstrap-icons.woff2",
                 "img/banniere.webp", "icons/icon-192.png", "icons/favicon-32.png",

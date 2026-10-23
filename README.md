@@ -17,6 +17,14 @@ de présence des intervenants* et *Main courante*.
   fiche bilan (« Voir fiche bilan »), photos (jamais imprimées), départ
   LSP/EVAC/autre. Heures d'arrivée, de départ, mode de départ et détail sont
   exigés ; l'identité incomplète déclenche une alerte sans bloquer.
+- **Bilans personnalisés** : le chef compose les formulaires d'intervention de
+  ses équipiers avec des blocs (titres de section, listes de boutons à choix
+  unique, multiple ou avec quantités, nombres avec unité, textes, oui/non,
+  heures), valeurs présélectionnées et champs « à recueillir ». À chaque
+  intervention, on choisit un bilan ou l'intervention vierge, et on peut en
+  changer. L'identité et la recherche par dossard restent communes. Les valeurs
+  sont imprimées sous l'intervention. Une **bibliothèque commune** garde les
+  bilans à réutiliser (copie seulement ; les ROOT en retirent).
 - **Événements** horodatés en un toucher, maraudes (départ, retour, deux
   secouristes), autres événements libres.
 - **Hors ligne** : tout se saisit sans réseau et part dès son retour.
@@ -26,7 +34,8 @@ de présence des intervenants* et *Main courante*.
   effacée des téléphones.
 - **Administration** (ROOT d'ALUPS-OPE uniquement) : liste, consultation,
   préparation d'un poste avec code donné à l'avance, import des participants,
-  impression A4, paramètres (motifs, gestes, événements).
+  impression A4, bibliothèque des bilans, paramètres (motifs, gestes,
+  événements).
 - **Purge** : suppression définitive 30 jours après l'impression ; un poste
   créé sur place sans intervention ni événement est supprimé au bout de 24 h.
 

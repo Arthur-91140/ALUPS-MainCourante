@@ -34,6 +34,8 @@ class Config:
     CODE_FENETRE_S = 15 * 60
     CODE_ECHECS_GLOBAL_MAX = 300      # disjoncteur toutes IP confondues / heure
     CREATIONS_MAX = 5                 # postes crees par IP et par heure
+    BIBLIOTHEQUE_AJOUTS_MAX = 10      # bilans enregistres par IP et par heure
+    BIBLIOTHEQUE_MAX = 300            # bilans dans la bibliotheque commune
     PHOTO_MAX_OCTETS = 15 * 1024 * 1024
     PHOTO_MAX_PIXELS = 40_000_000
     PHOTO_COTE_MAX = 2000

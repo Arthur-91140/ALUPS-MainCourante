@@ -2,10 +2,11 @@
 // Tout s'enregistre au fil de la saisie ; seuls les horaires, le mode de
 // depart et le detail sont exiges pour terminer.
 
+import { champsCreation, choisirBilan, formulaireBilan } from "./bilans.js";
 import { RACINE } from "./sync.js";
 import { actualiserChamps, champHeure, patcheur } from "./vues.js";
-import { age, champ, confirmer, dateFr, debounce, dureeDepuis, feuille, h, heureCourte, icone,
-         interrupteur, maintenantLocal, masqueDate, nomComplet, segments, toast, vibrer, vider } from "./ui.js";
+import { age, champ, choixMultiples, choixUnique, confirmer, dateFr, debounce, dureeDepuis, feuille, h, heureCourte,
+         icone, interrupteur, maintenantLocal, masqueDate, nomComplet, segments, toast, vibrer, vider } from "./ui.js";
 
 const MOTIFS_DEFAUT = ["Plaie", "Dermabrasion", "Brûlure", "Entorse", "Chute de sa hauteur", "Malaise", "Céphalée", "Hypoglycémie"];
 const GESTES_DEFAUT = ["Désinfection", "Pansement", "Application de froid", "Immobilisation", "Mise au repos", "Surveillance", "DAE"];
@@ -43,37 +44,6 @@ export function identiteManquante(d, jour) {
     return manque;
 }
 
-function choixUnique(options, valeur, onchange, classe = "") {
-    const el = h("div", { class: "chips" });
-    const maj = (v) => el.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.v === v));
-    for (const [v, lib] of options) {
-        el.append(h("button", { type: "button", class: "chip " + classe, dataset: { v }, "aria-pressed": v === valeur,
-            onclick: () => { const nv = el.querySelector(`[data-v="${CSS.escape(v)}"]`).getAttribute("aria-pressed") === "true" ? "" : v; maj(nv); onchange(nv); } }, lib));
-    }
-    el.majValeur = maj;
-    return el;
-}
-
-function choixMultiples(options, valeurs, onchange, classe = "") {
-    const choisis = new Set(valeurs || []);
-    const el = h("div", { class: "chips" });
-    const toutes = [...new Set([...options, ...(valeurs || [])])];
-    for (const v of toutes) {
-        el.append(h("button", { type: "button", class: "chip " + classe, "aria-pressed": choisis.has(v), dataset: { v }, onclick: (e) => {
-            if (choisis.has(v)) choisis.delete(v); else choisis.add(v);
-            e.currentTarget.setAttribute("aria-pressed", choisis.has(v));
-            vibrer();
-            onchange(toutes.filter((x) => choisis.has(x)));
-        } }, v));
-    }
-    el.majValeur = (vals) => {
-        choisis.clear();
-        (vals || []).forEach((x) => choisis.add(x));
-        el.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", choisis.has(c.dataset.v)));
-    };
-    return el;
-}
-
 async function compresser(fichier) {
     try {
         const bmp = await createImageBitmap(fichier, { imageOrientation: "from-image" });
@@ -101,6 +71,10 @@ export async function vueIntervention({ vue, signal, poste, params }) {
     const jour = poste.d.date || maintenantLocal();
     const lecture = poste.verrouille;
     const contexte = poste.contexte;
+    // Bilan personnalise choisi a la creation ("" : intervention vierge)
+    const bilanId = d().bilan_id || "";
+    const bilan = bilanId ? poste.elements.get(bilanId) || null : null;
+    let formBilan = null;
     const sauver = patcheur((c) => poste.maj("intervention", id, c), signal, 400);
     const cleNouvelle = "nouvelle:" + id;
     const modifier = (c) => {
@@ -152,7 +126,13 @@ export async function vueIntervention({ vue, signal, poste, params }) {
 
     // ── Identite ────────────────────────────────────────────────────────
     const manques = h("div", { class: "manques" });
+    const manquesBilan = h("div", { class: "manques" });
     const majManques = () => {
+        if (formBilan) {
+            const mb = d().fiche_bilan ? [] : formBilan.manquants();
+            vider(manquesBilan, mb.length ? [h("span", { class: "badge badge-orange" }, icone("exclamation-triangle"), " À recueillir :"),
+                mb.map((x) => h("span", { class: "badge" }, x))] : null);
+        }
         const m = identiteManquante(d(), jour);
         vider(manques, m.length ? [h("span", { class: "badge badge-orange" }, icone("exclamation-triangle"), " À recueillir :"),
             m.map((x) => h("span", { class: "badge" }, x))] : h("span", { class: "badge badge-vert" }, icone("check2"), " Identité complète"));
@@ -250,10 +230,18 @@ export async function vueIntervention({ vue, signal, poste, params }) {
     const motifs = choixMultiples(contexte.motifs || MOTIFS_DEFAUT, d().motifs, (v) => modifier({ motifs: v }));
     const gestes = choixMultiples(contexte.gestes || GESTES_DEFAUT, d().gestes, (v) => modifier({ gestes: v }), "geste");
     const detail = texte("detail", { multiligne: true, placeholder: "Précisions : localisation, circonstances, évolution…" });
-    const blocDetail = h("div", null,
-        h("div", { class: "field" }, h("div", { class: "label" }, "Motif de prise en charge", h("span", { class: "req" }, " *")), motifs),
-        champ("Détail", detail),
-        h("div", { class: "field" }, h("div", { class: "label" }, "Gestes effectués"), gestes));
+    let blocDetail;
+    if (bilan) {
+        formBilan = formulaireBilan(bilan, d, modifier, { lecture });
+        blocDetail = h("div", null, formBilan, champ("Détail", detail, { facultatif: true }));
+    } else {
+        blocDetail = h("div", null,
+            bilanId ? h("div", { class: "alert alert-warning" }, icone("exclamation-triangle"),
+                `Le bilan « ${d().bilan_nom || ""} » n'est plus sur ce téléphone : formulaire standard.`) : null,
+            h("div", { class: "field" }, h("div", { class: "label" }, "Motif de prise en charge", h("span", { class: "req" }, " *")), motifs),
+            champ("Détail", detail),
+            h("div", { class: "field" }, h("div", { class: "label" }, "Gestes effectués"), gestes));
+    }
     const noteBilan = h("div", { class: "alert alert-info" }, icone("file-earmark-medical"),
         "Le détail sera noté « Voir fiche bilan ». La fiche bilan papier est à joindre à la main courante.");
     const ficheBilan = interrupteur("Fiche bilan réalisée", "Victime grave : le détail est sur la fiche bilan", !!d().fiche_bilan, (v) => {
@@ -263,8 +251,43 @@ export async function vueIntervention({ vue, signal, poste, params }) {
     ficheBilan.input.name = "fiche_bilan";
     blocDetail.hidden = !!d().fiche_bilan;
     noteBilan.hidden = !d().fiche_bilan;
+    // Changer de bilan en cours de saisie : on garde ce qui existe dans le
+    // nouveau formulaire, le reste est efface apres confirmation.
+    const changerBilan = async () => {
+        const choix = await choisirBilan(poste, { actuel: d().bilan_id || "" });
+        if (choix === undefined || (choix ? choix.id : "") === (d().bilan_id || "")) return;
+        const dd = d();
+        const blocs = choix ? choix.donnees.blocs || [] : null;
+        const ids = new Set((blocs || []).map((b) => b.id));
+        const garde = (dd.valeurs || []).filter((v) => ids.has(v.b));
+        const perdues = (dd.valeurs || []).filter((v) => !ids.has(v.b)).map((v) => v.l);
+        const champs = { bilan_id: choix ? choix.id : "", bilan_nom: choix ? choix.donnees.nom || "" : "", valeurs: garde };
+        for (const role of ["motifs", "gestes"]) {
+            if (blocs && !blocs.some((b) => b.role === role) && (dd[role] || []).length) {
+                perdues.push(role === "motifs" ? "motifs" : "gestes");
+                champs[role] = [];
+            }
+        }
+        if (perdues.length && !(await confirmer("Changer de bilan ?", `Ces valeurs seront effacées : ${perdues.join(", ")}.`,
+            { libelle: "Changer", danger: true }))) return;
+        if (choix) {
+            const defaut = champsCreation(choix);
+            const deja = new Set(garde.map((v) => v.b));
+            champs.valeurs = [...garde, ...defaut.valeurs.filter((v) => !deja.has(v.b))];
+            for (const role of ["motifs", "gestes"]) {
+                if (defaut[role] && !(champs[role] ?? dd[role] ?? []).length) champs[role] = defaut[role];
+            }
+        }
+        modifier(champs);
+        sauver.vider();
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+    };
+    const ligneBilan = bilanId || poste.liste("bilan").length ? h("div", { class: "bilan-choisi" }, icone("clipboard2-check"),
+        h("span", null, bilan ? h("b", null, bilan.donnees.nom || "Bilan") : bilanId ? d().bilan_nom : "Intervention vierge"),
+        lecture ? null : h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: changerBilan }, icone("arrow-repeat"), " Changer")) : null;
     const sectionPEC = h("div", { class: "section", id: "pec" },
         h("div", { class: "fsec" }, icone("heart-pulse"), "Prise en charge"),
+        ligneBilan, manquesBilan,
         champ("Heure d'arrivée", arrivee, { requis: true }),
         ficheBilan, noteBilan, h("div", { class: "mt" }, blocDetail));
 
@@ -324,15 +347,18 @@ export async function vueIntervention({ vue, signal, poste, params }) {
         const erreurs = [];
         if (!dd.depart_mode) erreurs.push(["depart", "le mode de départ"]);
         if (dd.depart_mode === "AUTRE" && !dd.depart_autre) erreurs.push(["depart", "le mode de départ (préciser)"]);
-        if (!dd.fiche_bilan && !(dd.motifs || []).length && !(dd.detail || "").trim()) erreurs.push(["pec", "le motif ou le détail de l'intervention"]);
+        if (!dd.fiche_bilan && !(dd.motifs || []).length && !(dd.detail || "").trim() && !(dd.valeurs || []).length) {
+            erreurs.push(["pec", bilan ? "au moins un champ du bilan ou le détail" : "le motif ou le détail de l'intervention"]);
+        }
         if (!dd.h_arrivee) erreurs.push(["pec", "l'heure d'arrivée"]);
         if (erreurs.length) {
             document.getElementById(erreurs[0][0]).scrollIntoView({ behavior: "smooth", block: "center" });
             return toast("À compléter : " + erreurs.map((e) => e[1]).join(", ") + ".", "warning");
         }
         const manque = identiteManquante(dd, jour);
-        if (manque.length && !(await confirmer("Identité incomplète", `Manque : ${manque.join(", ")}. Terminer quand même ?`,
-            { libelle: "Terminer quand même" }))) return;
+        const manqueBilan = formBilan && !dd.fiche_bilan ? formBilan.manquants() : [];
+        if ((manque.length || manqueBilan.length) && !(await confirmer(manque.length ? "Identité incomplète" : "Bilan incomplet",
+            `Manque : ${[...manque, ...manqueBilan].join(", ")}. Terminer quand même ?`, { libelle: "Terminer quand même" }))) return;
         const champs = { statut: "terminee" };
         if (!dd.h_depart) champs.h_depart = maintenantLocal();
         await poste.maj("intervention", id, champs);
@@ -371,6 +397,9 @@ export async function vueIntervention({ vue, signal, poste, params }) {
         if (det.photos && det.photos.length) dessinerPhotos();
         if (det.elements && det.elements.includes(id)) {
             const dd = el.donnees;
+            // Bilan change depuis un autre telephone : on redessine tout
+            if ((dd.bilan_id || "") !== bilanId) { window.dispatchEvent(new HashChangeEvent("hashchange")); return; }
+            if (formBilan) formBilan.maj();
             actualiserChamps(formulaire, dd);
             if (document.activeElement !== naissance) naissance.value = dd.naissance ? dateFr(dd.naissance) : "";
             arrivee.definir(dd.h_arrivee);
@@ -393,7 +422,11 @@ export async function vueIntervention({ vue, signal, poste, params }) {
         const el = poste.elements.get(id);
         if (sessionStorage.getItem(cleNouvelle) && el && !el.supprime && !poste.photosDe(id).length) {
             const dd = el.donnees;
-            const rempli = Object.entries(dd).some(([k, v]) => !["statut", "h_arrivee"].includes(k) && v && (!Array.isArray(v) || v.length));
+            // Les valeurs par defaut du bilan ne comptent pas comme une saisie
+            let creation = {};
+            try { creation = JSON.parse(sessionStorage.getItem(cleNouvelle)) || {}; } catch (e) { /* ancien format */ }
+            const rempli = Object.entries(dd).some(([k, v]) => !["statut", "h_arrivee"].includes(k) && v && (!Array.isArray(v) || v.length)
+                && JSON.stringify(v) !== JSON.stringify(creation[k]));
             if (!rempli) { poste.supprimer("intervention", id); toast("Intervention vide abandonnée.", "info"); }
         }
         sessionStorage.removeItem(cleNouvelle);

@@ -14,7 +14,7 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect,
 
 from . import parametres
 from .db import get_db, maintenant, transaction
-from .impression import PARIS, date_fr, horodatage_fr, preparer, signature_svg
+from .impression import PARIS, date_fr, horodatage_fr, preparer, signature_svg, valeur_affichee
 from .modele import (CHAMPS, LIBELLES_FONCTION, ChampInvalide, age, heure_courte,
                      synthese, valider_champs)
 from .securite import (COOKIE_ADMIN, compte_recent, generer_code, hacher, ip_client,
@@ -70,6 +70,7 @@ def csrf_admin():
 
 bp.add_app_template_filter(date_fr, "date_fr")
 bp.add_app_template_filter(horodatage_fr, "horodatage")
+bp.add_app_template_filter(valeur_affichee, "valeur_bilan")
 bp.add_app_template_filter(heure_courte, "heure")
 bp.add_app_template_global(signature_svg)
 
@@ -300,6 +301,35 @@ def supprimer(poste_id):
     journaliser("Suppression", poste_id)
     flash("Main courante supprimée.", "success")
     return redirect(url_for("admin.liste"))
+
+
+# ── Bibliotheque commune des bilans personnalises ───────────────────────
+
+TYPES_BLOCS = {"titre": "Titre de section", "choix": "Liste", "nombre": "Nombre", "texte": "Texte",
+               "ouinon": "Oui / Non", "heure": "Heure"}
+
+
+@bp.get("/bilans")
+@admin_requis
+def bilans():
+    modeles = [dict(r, blocs=json.loads(r["blocs"])) for r in get_db().execute(
+        "SELECT * FROM bilans_modeles ORDER BY nom COLLATE NOCASE")]
+    return render_template("admin/bilans.html", modeles=modeles, types=TYPES_BLOCS,
+                           maxi=current_app.config["BIBLIOTHEQUE_MAX"])
+
+
+@bp.post("/bilans/<modele_id>/supprimer")
+@admin_requis
+def supprimer_bilan(modele_id):
+    db = get_db()
+    ligne = db.execute("SELECT nom FROM bilans_modeles WHERE id = ?", (modele_id,)).fetchone() \
+        if id_valide(modele_id) else None
+    if ligne:
+        db.execute("DELETE FROM bilans_modeles WHERE id = ?", (modele_id,))
+        journaliser("Bilan retiré de la bibliothèque", ligne["nom"])
+        flash(f"« {ligne['nom']} » retiré de la bibliothèque. Les mains courantes qui l'utilisent gardent leur copie.",
+              "success")
+    return redirect(url_for("admin.bilans"))
 
 
 def effacer_poste(db, data_dir, poste_id):

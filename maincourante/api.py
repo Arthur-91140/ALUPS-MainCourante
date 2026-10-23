@@ -441,6 +441,69 @@ def supprimer_photo(poste_id, photo_id):
     return jsonify({"ok": True})
 
 
+# ── Bibliotheque commune des bilans personnalises ───────────────────────
+
+def _modele_public(ligne, avec_blocs=False):
+    blocs = json.loads(ligne["blocs"])
+    m = {"id": ligne["id"], "nom": ligne["nom"], "auteur": ligne["auteur"], "cree_le": ligne["cree_le"],
+         "champs": [b["libelle"] for b in blocs if b["type"] != "titre"]}
+    if avec_blocs:
+        m["blocs"] = blocs
+    return m
+
+
+@bp.get("/postes/<poste_id>/bibliotheque")
+@api_protegee
+def bibliotheque(poste_id):
+    acces_poste(poste_id)
+    return jsonify([_modele_public(r) for r in get_db().execute(
+        "SELECT * FROM bilans_modeles ORDER BY nom COLLATE NOCASE")])
+
+
+@bp.get("/postes/<poste_id>/bibliotheque/<modele_id>")
+@api_protegee
+def modele_bibliotheque(poste_id, modele_id):
+    acces_poste(poste_id)
+    ligne = get_db().execute("SELECT * FROM bilans_modeles WHERE id = ?", (modele_id,)).fetchone() \
+        if id_valide(modele_id) else None
+    if not ligne:
+        return api_erreur("Ce bilan n'est plus dans la bibliothèque.", 404)
+    return jsonify(_modele_public(ligne, avec_blocs=True))
+
+
+@bp.post("/postes/<poste_id>/bibliotheque")
+@api_protegee
+def enregistrer_modele(poste_id):
+    """Copie un bilan du poste dans la bibliotheque. Il n'y sera plus modifie."""
+    acces = acces_poste(poste_id)
+    if acces["role"] != "chef":
+        return api_erreur("Seul le chef de poste peut enregistrer un bilan.", 403)
+    corps = request.get_json(silent=True) or {}
+    try:
+        champs = valider_champs("bilan", {"nom": corps.get("nom"), "blocs": corps.get("blocs")})
+    except ChampInvalide as e:
+        return api_erreur(str(e))
+    if not champs["nom"] or not any(b["type"] != "titre" for b in champs["blocs"]):
+        return api_erreur("Il faut un nom et au moins un champ pour enregistrer le bilan.")
+    conf = current_app.config
+    cle = f"bibliotheque:{ip_client()}"
+    if compte_recent(cle, 3600) >= conf["BIBLIOTHEQUE_AJOUTS_MAX"]:
+        return api_erreur("Trop d'enregistrements depuis cet appareil. Réessayez dans une heure.", 429)
+    db = get_db()
+    with transaction(db):
+        if db.execute("SELECT COUNT(*) FROM bilans_modeles").fetchone()[0] >= conf["BIBLIOTHEQUE_MAX"]:
+            return api_erreur("La bibliothèque est pleine : demandez à un ROOT de faire le ménage.", 409)
+        if db.execute("SELECT 1 FROM bilans_modeles WHERE nom = ?", (champs["nom"],)).fetchone():
+            return api_erreur("Un bilan porte déjà ce nom dans la bibliothèque : choisissez-en un autre.",
+                              409, raison="nom")
+        noter(cle)
+        modele_id = str(uuid.uuid4())
+        db.execute("INSERT INTO bilans_modeles (id, nom, blocs, auteur, cree_le) VALUES (?, ?, ?, ?, ?)",
+                   (modele_id, champs["nom"], json.dumps(champs["blocs"], ensure_ascii=False),
+                    acces["personne"] or "", maintenant()))
+    return jsonify({"ok": True, "id": modele_id}), 201
+
+
 @bp.errorhandler(Refus)
 def _refus(e):
     return api_erreur(e.message, raison=e.raison)

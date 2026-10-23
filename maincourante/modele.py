@@ -138,6 +138,146 @@ def signature(x):
     return {"l": l, "h": h, "t": traits}
 
 
+RE_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def identifiant(x):
+    if x in (None, ""):
+        return ""
+    if not isinstance(x, str) or not RE_UUID.match(x):
+        raise ChampInvalide("identifiant invalide")
+    return x
+
+
+# ── Bilans personnalises ─────────────────────────────────────────────────
+# Le chef de poste compose ses bilans avec des blocs. Leur definition est
+# bornee comme le reste : types connus, tailles maximales, cles imposees.
+
+TYPES_BLOCS = ("titre", "choix", "nombre", "texte", "ouinon", "heure")
+ROLES_BLOCS = ("", "motifs", "gestes")    # listes reprises dans les champs standard
+RE_ID_BLOC = re.compile(r"^[a-z0-9]{1,16}$")
+RE_NOMBRE = re.compile(r"^-?\d{1,6}([.,]\d{1,3})?$")
+BLOCS_MAX = 40
+OPTIONS_MAX = 40
+OPTIONS_TOTAL_MAX = 300
+option = texte(60)
+
+
+def id_bloc(x):
+    if not isinstance(x, str) or not RE_ID_BLOC.match(x):
+        raise ChampInvalide("identifiant de bloc invalide")
+    return x
+
+
+def nombre(x):
+    if x in (None, ""):
+        return ""
+    if not isinstance(x, str) or not RE_NOMBRE.match(x.strip()):
+        raise ChampInvalide("nombre attendu")
+    return x.strip()
+
+
+def _options(x):
+    opts = [o for o in liste(option, OPTIONS_MAX)(x) if o]
+    if not opts:
+        raise ChampInvalide("au moins une option")
+    if len(set(opts)) != len(opts):
+        raise ChampInvalide("option en double")
+    return opts
+
+
+# Cles autorisees en plus de id, type et libelle
+CLES_BLOCS = {
+    "titre": set(),
+    "choix": {"aide", "recueillir", "role", "multiple", "quantites", "options", "defaut"},
+    "nombre": {"aide", "recueillir", "unite", "defaut"},
+    "texte": {"aide", "recueillir", "long", "defaut"},
+    "ouinon": {"aide", "recueillir", "defaut"},
+    "heure": {"aide", "recueillir"},
+}
+
+
+def bloc(x):
+    if not isinstance(x, dict) or x.get("type") not in TYPES_BLOCS:
+        raise ChampInvalide("type de bloc inconnu")
+    t = x["type"]
+    if set(x) - {"id", "type", "libelle"} - CLES_BLOCS[t]:
+        raise ChampInvalide("bloc invalide")
+    b = {"id": id_bloc(x.get("id")), "type": t, "libelle": texte(80)(x.get("libelle"))}
+    if not b["libelle"]:
+        raise ChampInvalide("libellé de bloc obligatoire")
+    if t == "titre":
+        return b
+    b["aide"] = texte(200)(x.get("aide"))
+    b["recueillir"] = booleen(x.get("recueillir", False))
+    if t == "choix":
+        b["role"] = choix(*ROLES_BLOCS)(x.get("role", ""))
+        b["multiple"] = booleen(x.get("multiple", False))
+        b["quantites"] = booleen(x.get("quantites", False))
+        b["options"] = _options(x.get("options"))
+        if b["role"] and (not b["multiple"] or b["quantites"]):
+            raise ChampInvalide("les motifs et les gestes sont des listes à choix multiple, sans quantités")
+        if b["quantites"] and not b["multiple"]:
+            raise ChampInvalide("quantités possibles seulement en choix multiple")
+        defaut = x.get("defaut")
+        if b["multiple"]:
+            defaut = liste(option, OPTIONS_MAX)(defaut)
+            if set(defaut) - set(b["options"]):
+                raise ChampInvalide("valeur par défaut hors des options")
+        else:
+            defaut = option(defaut)
+            if defaut and defaut not in b["options"]:
+                raise ChampInvalide("valeur par défaut hors des options")
+        b["defaut"] = defaut
+    elif t == "nombre":
+        b["unite"] = texte(15)(x.get("unite"))
+        b["defaut"] = nombre(x.get("defaut"))
+    elif t == "texte":
+        b["long"] = booleen(x.get("long", False))
+        b["defaut"] = texte(500, lignes=10 if b["long"] else None)(x.get("defaut"))
+    elif t == "ouinon":
+        b["defaut"] = choix("Oui", "Non")(x.get("defaut"))
+    return b
+
+
+def blocs_bilan(x):
+    blocs = liste(bloc, BLOCS_MAX)(x)
+    ids = [b["id"] for b in blocs]
+    if len(set(ids)) != len(ids):
+        raise ChampInvalide("identifiant de bloc en double")
+    for role in ("motifs", "gestes"):
+        if sum(1 for b in blocs if b.get("role") == role) > 1:
+            raise ChampInvalide(f"un seul bloc de {role} par bilan")
+    if sum(len(b.get("options", [])) for b in blocs) > OPTIONS_TOTAL_MAX:
+        raise ChampInvalide(f"{OPTIONS_TOTAL_MAX} options au total maximum")
+    return blocs
+
+
+def valeur_bloc(x):
+    """Texte (nombre, heure, oui/non compris), liste d'options, ou liste de
+    paires [option, quantite]."""
+    if isinstance(x, str):
+        return texte(1000, lignes=20)(x)
+    if not isinstance(x, list) or len(x) > OPTIONS_MAX:
+        raise ChampInvalide("valeur invalide")
+    if all(isinstance(e, str) for e in x):
+        return [option(e) for e in x]
+    paires = []
+    for e in x:
+        if not (isinstance(e, list) and len(e) == 2 and isinstance(e[0], str)):
+            raise ChampInvalide("valeur invalide")
+        q = entier(1, 999)(e[1])
+        if q is None:
+            raise ChampInvalide("quantité invalide")
+        paires.append([option(e[0]), q])
+    return paires
+
+
+# Valeur saisie dans une intervention : le libelle et l'unite sont copies au
+# moment de la saisie, l'impression ne depend donc plus du bilan.
+VALEUR = objet(b=id_bloc, l=texte(80), u=texte(15), v=valeur_bloc)
+
+
 # ── Champs par type ──────────────────────────────────────────────────────
 
 VEHICULE = objet(immat=texte(20), role=texte(40), chauffeur=texte(120))
@@ -208,6 +348,14 @@ CHAMPS = {
         "evac_vecteur_autre": texte(60),
         "evac_destination": texte(120),
         "depart_autre": texte(200),
+        "bilan_id": identifiant,
+        "bilan_nom": texte(60),
+        "valeurs": liste(VALEUR, BLOCS_MAX),
+    },
+    "bilan": {
+        "nom": texte(60),
+        "ordre": entier(0, 999),
+        "blocs": blocs_bilan,
     },
     "evenement": {
         "categorie": choix("horodatage", "maraude", "autre", vide=False),
@@ -227,7 +375,7 @@ CHAMPS_VALIDATION = {
     "signature_organisateur": signature,
 }
 
-TYPES_ELEMENTS = ("intervention", "evenement", "membre")
+TYPES_ELEMENTS = ("intervention", "evenement", "membre", "bilan")
 CHAMPS_SIGNATURE = {"signature", "signature_chef", "signature_organisateur"}
 
 

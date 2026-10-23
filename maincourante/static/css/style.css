@@ -635,3 +635,37 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Liste avec quantites (bilans personnalises) ───── */
+.chip.chip-qte { padding: 0; gap: 0; background: var(--blue); border-color: var(--blue); color: #fff; cursor: default; }
+.chip-qte > span { padding: 0 0.15rem; }
+.chip-qte > span b { font-weight: 800; }
+.chip-qte button {
+    border: none; background: transparent; color: #fff; font: 700 1.05rem 'Inter', sans-serif;
+    min-width: 34px; min-height: 36px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.chip-qte button:active { background: rgba(255, 255, 255, 0.18); }
+
+/* ── Bilans personnalises ──────────────────────────── */
+.bilan-choisi {
+    display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; padding: 0.45rem 0.4rem 0.45rem 0.75rem;
+    background: var(--blue-50); border-radius: var(--radius-sm); color: var(--blue); font-size: 0.88rem;
+}
+.bilan-choisi > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bilan-titre {
+    margin: 1.1rem 0 0.6rem; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--blue); border-bottom: 1px solid var(--blue-100); padding-bottom: 0.3rem;
+}
+.bilan-form > .bilan-titre:first-child { margin-top: 0.2rem; }
+.label .recueillir { color: var(--orange-dark); font-weight: 600; font-size: 0.78rem; }
+.avec-unite { display: flex; align-items: center; gap: 0.5rem; }
+.avec-unite .input { flex: 1; min-width: 0; }
+.avec-unite span { font-weight: 700; color: var(--g600); }
+.manques:empty { display: none; }
+.ligne.ligne-vierge { border-style: dashed; }
+.ligne > a.ligne-corps { color: inherit; text-decoration: none; }
+.bloc-carte > i:first-child { color: var(--blue); font-size: 1.1rem; }
+.bloc-carte .ligne-titre, .bloc-carte .ligne-sous { white-space: normal; }
+.bloc-carte { gap: 0.4rem; padding-right: 0.4rem; }
+.bloc-carte .btn-sm { padding: 0.35rem 0.5rem; }
+.bloc-carte.bloc-titre { background: var(--blue-50); }
