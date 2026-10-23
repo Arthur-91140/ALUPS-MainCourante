@@ -14,7 +14,7 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect,
 
 from . import parametres
 from .db import get_db, maintenant, transaction
-from .impression import date_fr, preparer, signature_svg
+from .impression import PARIS, date_fr, horodatage_fr, preparer, signature_svg
 from .modele import (CHAMPS, LIBELLES_FONCTION, ChampInvalide, age, heure_courte,
                      synthese, valider_champs)
 from .securite import (COOKIE_ADMIN, compte_recent, generer_code, hacher, ip_client,
@@ -69,6 +69,7 @@ def csrf_admin():
 
 
 bp.add_app_template_filter(date_fr, "date_fr")
+bp.add_app_template_filter(horodatage_fr, "horodatage")
 bp.add_app_template_filter(heure_courte, "heure")
 bp.add_app_template_global(signature_svg)
 
@@ -280,7 +281,7 @@ def marquer_imprimee(poste_id):
         get_db().execute("UPDATE postes SET imprime_le = ?, purge_le = ? WHERE id = ?",
                          (maintenant(), purge.strftime("%Y-%m-%dT%H:%M:%SZ"), poste_id))
         journaliser("Impression confirmée", poste_id)
-        flash(f"Impression enregistrée : les données seront supprimées le {purge.strftime('%d/%m/%Y')}.", "success")
+        flash(f"Impression enregistrée : les données seront supprimées le {purge.astimezone(PARIS):%d/%m/%Y}.", "success")
     return redirect(url_for("admin.fiche", poste_id=poste_id))
 
 

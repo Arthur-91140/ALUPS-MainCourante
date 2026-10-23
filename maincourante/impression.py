@@ -3,7 +3,8 @@ poste, feuille de presence, main courante. Les photos ne sont jamais
 imprimees."""
 
 import json
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from markupsafe import Markup, escape
 
@@ -12,13 +13,31 @@ from .modele import LIBELLES_FONCTION, age, heure_courte, synthese
 LIGNES_PAR_PAGE_MC = 44        # lignes de texte d'une page « Main courante »
 CARACTERES_PAR_LIGNE = 92      # largeur utile de la colonne Observations
 PRESENCE_PAR_PAGE = 10
+PARIS = ZoneInfo("Europe/Paris")  # les horodatages sont stockes en UTC
+
+
+def _heure_paris(iso):
+    """Horodatage UTC '2026-10-23T22:39:00Z' -> datetime a l'heure de Paris."""
+    return datetime.fromisoformat(iso).astimezone(PARIS)
 
 
 def date_fr(iso):
+    """Date '2026-10-24' telle quelle, horodatage UTC converti a l'heure de Paris."""
     try:
+        if len(iso) > 10 and iso.endswith("Z"):
+            return _heure_paris(iso).strftime("%d/%m/%Y")
         return date.fromisoformat(iso[:10]).strftime("%d/%m/%Y")
     except (TypeError, ValueError):
         return ""
+
+
+def horodatage_fr(iso):
+    """Horodatage UTC -> '24/10/2026 0h39' a l'heure de Paris."""
+    try:
+        t = _heure_paris(iso)
+    except (TypeError, ValueError):
+        return ""
+    return f"{t:%d/%m/%Y} {t.hour}h{t.minute:02d}"
 
 
 def heure_fr(hhmm):

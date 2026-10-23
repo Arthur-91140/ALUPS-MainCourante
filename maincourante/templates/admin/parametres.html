@@ -23,7 +23,7 @@
 </form>
 <section class="section">
     <div class="fsec"><i class="bi bi-arrow-left-right"></i> Liaison ALUPS-OPE</div>
-    <p class="petit">Dernière réception du référentiel : {{ ref.maj_le[:10]|date_fr if ref.maj_le else 'jamais' }}
+    <p class="petit">Dernière réception du référentiel : {{ ref.maj_le|horodatage if ref.maj_le else 'jamais' }}
         — {{ ref.benevoles|length }} bénévole(s), {{ ref.vehicules|length }} véhicule(s), {{ ref.postes|length }} poste(s).</p>
 </section>
 {% endblock %}

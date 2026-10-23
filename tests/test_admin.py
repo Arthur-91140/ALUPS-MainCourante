@@ -210,3 +210,12 @@ def test_preparation_preremplie_depuis_ope(app):
     connecter_admin(app, c)
     page = c.get("/admin/preparer?ope_poste_id=12", base_url="https://exemple.test").data.decode()
     assert 'value="Course des Ulis"' in page and '<option value="12" selected>' in page
+
+
+def test_dates_affichees_a_l_heure_de_paris():
+    from maincourante.impression import date_fr, horodatage_fr
+    assert date_fr("2026-10-23T22:39:00.000000Z") == "24/10/2026"   # 0h39 a Paris (UTC+2)
+    assert date_fr("2026-12-31T23:30:00Z") == "01/01/2027"          # UTC+1 en hiver
+    assert date_fr("2026-10-24") == "24/10/2026"                     # date saisie : inchangee
+    assert horodatage_fr("2026-10-23T22:39:00.000000Z") == "24/10/2026 0h39"
+    assert date_fr(None) == "" and horodatage_fr("") == ""

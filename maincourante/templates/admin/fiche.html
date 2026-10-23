@@ -102,7 +102,8 @@
             {% if i.statut != 'terminee' %}<span class="badge badge-orange">En cours</span>{% endif %}
         </header>
         <p class="petit">
-            {% if i.naissance %}Né(e) le {{ i.naissance|date_fr }} · {% endif %}{{ i.adresse }} {{ i.cp }} {{ i.ville }} {{ i.pays }}{% if i.telephone %} · Tél. {{ i.telephone }}{% endif %}{% if i.dossard %} · Dossard {{ i.dossard }}{% endif %}
+            {% set lieu = [i.adresse, ((i.cp or '') ~ ' ' ~ (i.ville or ''))|trim, i.pays]|select|join(' ') %}
+            {{ [('Né(e) le ' ~ i.naissance|date_fr) if i.naissance, lieu, ('Tél. ' ~ i.telephone) if i.telephone, ('Dossard ' ~ i.dossard) if i.dossard]|select|join(' · ') }}
         </p>
         {% if i.rl_nom %}<p class="petit">Représentant légal ({{ i.rl_qualite_autre if i.rl_qualite == 'Autre' else i.rl_qualite }}) : {{ i.rl_prenom }} {{ i.rl_nom }} · {{ i.rl_tel }}</p>{% endif %}
         {% if i.remarque %}<p class="petit">Remarque : {{ i.remarque }}</p>{% endif %}
@@ -138,7 +139,7 @@
     <div class="table-wrap"><table class="t-scroll">
         <thead><tr><th>Quand</th><th>Qui</th><th>Quoi</th><th>Détail</th></tr></thead>
         <tbody>{% for hst in historique %}<tr>
-            <td class="nowrap">{{ hst.horodatage[:10]|date_fr }} {{ hst.horodatage[11:16] }} UTC</td>
+            <td class="nowrap">{{ hst.horodatage|horodatage }}</td>
             <td>{{ hst.auteur }}</td><td>{{ hst.action }} {{ hst.type }}</td>
             <td class="petit">{% for k, v in hst.champs.items() %}<div><b>{{ k }}</b> : {{ v[0] if v[0] not in (None, '') else '∅' }} → {{ v[1] if v[1] not in (None, '') else '∅' }}</div>{% endfor %}</td>
         </tr>{% endfor %}</tbody>
