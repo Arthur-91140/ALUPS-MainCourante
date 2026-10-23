@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B3A6B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Main courante">
+    <meta name="mc-racine" content="{{ request.script_root }}">
+    <meta name="mc-version" content="{{ config.VERSION_STATIQUE }}">
+    {% if config.DEBUG %}<meta name="mc-debug" content="1">{% endif %}
+    <title>Main courante — ALUPS</title>
+    <link rel="manifest" href="{{ request.script_root }}/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ statique('icons/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ statique('icons/apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ statique('fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ statique('fonts/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ statique('css/style.css') }}">
+    <script type="module" src="{{ statique('js/app.js') }}"></script>
+</head>
+<body>
+    <header class="topbar">
+        <a href="#/" class="topbar-marque" aria-label="Accueil">
+            <img src="{{ statique('img/banniere.webp') }}" alt="ALUPS" class="topbar-logo" width="336" height="116">
+        </a>
+        <div class="topbar-titre" id="titre"></div>
+        <button type="button" class="etat-sync" id="etat-sync" hidden></button>
+        <button type="button" class="topbar-burger" id="menu-btn" aria-label="Menu" hidden>
+            <i class="bi bi-list"></i>
+        </button>
+    </header>
+
+    <main id="vue" class="vue" tabindex="-1">
+        <div class="chargement"><i class="bi bi-arrow-repeat tourne"></i></div>
+    </main>
+
+    <nav class="bottomnav" id="nav" aria-label="Navigation du poste" hidden></nav>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div id="feuilles"></div>
+    <noscript><p class="noscript">L'application nécessite JavaScript.</p></noscript>
+</body>
+</html>

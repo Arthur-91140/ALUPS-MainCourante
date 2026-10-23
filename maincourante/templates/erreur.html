@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erreur {{ code }} — Main courante ALUPS</title>
+    <link rel="stylesheet" href="{{ statique('fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ statique('css/style.css') }}">
+</head>
+<body>
+    <main class="vue">
+        <div class="section centre">
+            <h1>Erreur {{ code }}</h1>
+            <p class="muted mt">{{ message }}</p>
+            <p class="mt"><a class="btn btn-outline" href="{{ request.script_root }}/">Retour à l'accueil</a></p>
+        </div>
+    </main>
+</body>
+</html>
