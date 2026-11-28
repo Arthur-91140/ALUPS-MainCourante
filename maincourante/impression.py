@@ -225,11 +225,29 @@ def grille_equipes(membres):
     return lignes
 
 
+def cases_vides(lignes):
+    """Suites de cases vides consecutives de chaque colonne d'equipe, barrees
+    d'un trait en travers : [{"colonne", "ligne", "nb"}] en rangs de la grille
+    imprimee (colonne 2 ou 3, ligne 2 pour la premiere sous l'en-tete)."""
+    suites = []
+    for c in (0, 1):
+        debut = None
+        for i, ligne in enumerate(lignes + [None]):
+            vide = ligne is not None and not ligne["cellules"][c]
+            if vide and debut is None:
+                debut = i
+            elif not vide and debut is not None:
+                suites.append({"colonne": c + 2, "ligne": debut + 2, "nb": i - debut})
+                debut = None
+    return suites
+
+
 def preparer(poste, elements, parametres):
     """Tout ce dont le gabarit d'impression a besoin."""
     p = json.loads(poste["donnees"]) if isinstance(poste["donnees"], str) else poste["donnees"]
     jour = p.get("date") or (poste["cree_le"] or "")[:10]
     membres = [e["donnees"] for e in elements if e["type"] == "membre" and not e["supprime"]]
+    equipes = grille_equipes(membres)
     synth, _ = synthese(p, elements)
     adresse = (p.get("adresse") or "").split("\n") + ["", "", ""]
     vehicules = (p.get("vehicules") or []) + [{}, {}]
@@ -243,7 +261,8 @@ def preparer(poste, elements, parametres):
         "p": p, "cd": parametres["cd"], "association": parametres["association"],
         "date": date_fr(jour), "adresse": adresse[:3],
         "heures": {k: heure_fr(p.get(k)) for k in ("h_debut", "h_fin", "h_depart_local", "h_retour_local")},
-        "equipes": grille_equipes(membres), "vehicules": vehicules[:2], "synthese": synth,
+        "equipes": equipes, "biffures_equipes": cases_vides(equipes), "vehicules": vehicules[:2],
+        "synthese": synth,
         "presence_numerique": p.get("presence") == "numerique", "pages_presence": pages_presence,
         "pages_mc": paginer_main_courante(_entrees(elements, jour)),
         "observations": observations.split("\n") if observations else [],

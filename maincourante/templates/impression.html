@@ -66,17 +66,16 @@
     <div class="sous-titre">Personnel</div>
     <div class="lf chef-poste"><span class="lib gras">Chef de poste :</span><span class="val pointille">{{ ou_vide(p.chef_poste) }}</span></div>
 
-    <table class="grille equipes">
-        <thead><tr><th></th><th>Équipe 1 + Binôme 1</th><th>Équipe 2 + Binôme 2</th></tr></thead>
-        <tbody>
-        {% for l in equipes %}
-            <tr>
-                {% if l.premier %}<th rowspan="{{ l.rang }}" class="rang-{{ l.rang }}">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</th>{% endif %}
-                <td>{{ ou_vide(l.cellules[0]) }}</td><td>{{ ou_vide(l.cellules[1]) }}</td>
-            </tr>
+    {# Chaque case est placée dans la grille (ligne l-, hauteur n-, colonne c-)
+       pour que les traits en travers des cases vides se posent par-dessus #}
+    <div class="grille equipes">
+        <div class="case tete l-1 c-1"></div><div class="case tete l-1 c-2">Équipe 1 + Binôme 1</div><div class="case tete l-1 c-3">Équipe 2 + Binôme 2</div>
+        {% for l in equipes %}{% set rang = loop.index + 1 %}
+            {% if l.premier %}<div class="case tete l-{{ rang }} n-{{ l.rang }} c-1">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</div>{% endif %}
+            <div class="case nom l-{{ rang }} c-2">{{ l.cellules[0] }}</div><div class="case nom l-{{ rang }} c-3">{{ l.cellules[1] }}</div>
         {% endfor %}
-        </tbody>
-    </table>
+        {% for b in biffures_equipes %}<div class="zone-vide l-{{ b.ligne }} n-{{ b.nb }} c-{{ b.colonne }}">{{ biffure() }}</div>{% endfor %}
+    </div>
 
     <div class="sous-titre">Véhicule</div>
     {% for v in vehicules %}
