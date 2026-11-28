@@ -77,13 +77,29 @@ body {
 .lot { display: inline-flex; gap: 1mm; align-items: baseline; margin-right: 6mm; }
 .lot .pointille { display: inline-block; min-width: 13mm; border-bottom: 1px dotted #000; text-align: center; }
 
+/* ── Tableaux en grille ────────────────────────────── */
+/* Des bordures de tableau fusionnees, Chrome fait de fins rectangles pleins
+   que l'apercu d'impression efface des qu'il reduit la page. Chaque case
+   porte donc son cadre complet, trace comme un contour (jamais efface), et
+   chevauche ses voisines d'un pixel pour que les traits se superposent. */
+table { width: 100%; }
+.grille { display: grid; padding: 0 1px 1px 0; }
+.grille thead, .grille tbody, .grille tr { display: contents; }
+.grille th, .grille td {
+    border: 1px solid #000; margin: 0 -1px -1px 0;
+    display: flex; align-items: center; min-width: 0;
+}
+.grille th { justify-content: center; text-align: center; }
+.rang-2 { grid-row: span 2; }
+.rang-3 { grid-row: span 3; }
+.rang-4 { grid-row: span 4; }
+.rang-5 { grid-row: span 5; }
+
 /* ── Tableau des equipes ───────────────────────────── */
-table { width: 100%; border-collapse: collapse; }
-.equipes { margin: 0.5mm 0 1mm; font-size: 10pt; }
-.equipes col.c1 { width: 38mm; }
-.equipes th, .equipes td { border: 1px solid #000; height: 4.9mm; padding: 0 1.5mm; }
-.equipes thead th { font-size: 9pt; text-align: center; }
-.equipes tbody th { font-size: 9pt; text-align: center; font-weight: 700; }
+.equipes { grid-template-columns: 38mm 1fr 1fr; margin: 0.5mm 0 1mm; font-size: 10pt; }
+.equipes th, .equipes td { min-height: 4.9mm; padding: 0 1.5mm; }
+.equipes thead th { font-size: 9pt; }
+.equipes tbody th { font-size: 9pt; font-weight: 700; }
 .equipes td { font-family: Inter, Arial, sans-serif; font-size: 9.5pt; }
 
 /* ── Synthese, observations, signatures ────────────── */

@@ -59,13 +59,12 @@
     <div class="sous-titre">Personnel</div>
     <div class="lf chef-poste"><span class="lib gras">Chef de poste :</span><span class="val pointille">{{ p.chef_poste }}</span></div>
 
-    <table class="equipes">
-        <colgroup><col class="c1"><col><col></colgroup>
+    <table class="grille equipes">
         <thead><tr><th></th><th>Équipe 1 + Binôme 1</th><th>Équipe 2 + Binôme 2</th></tr></thead>
         <tbody>
         {% for l in equipes %}
             <tr>
-                {% if l.premier %}<th rowspan="{{ l.rang }}">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</th>{% endif %}
+                {% if l.premier %}<th rowspan="{{ l.rang }}" class="rang-{{ l.rang }}">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</th>{% endif %}
                 <td>{{ l.cellules[0] }}</td><td>{{ l.cellules[1] }}</td>
             </tr>
         {% endfor %}
