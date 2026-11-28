@@ -117,10 +117,10 @@ table { width: 100%; }
 .nom-signataire { font-family: Inter, Arial, sans-serif; font-size: 9pt; }
 
 /* ── Feuille de presence ───────────────────────────── */
-.presence th, .presence td { border: 1px solid #000; }
+.presence { grid-template-columns: 3fr 2fr; }
 .presence th { font-size: 10pt; font-weight: 700; padding: 0.6mm; }
-.presence td { height: 17mm; padding: 0 3mm; font-family: Inter, Arial, sans-serif; font-size: 11pt; width: 60%; }
-.presence td + td { width: 40%; }
+.presence td { min-height: 17mm; padding: 0 3mm; font-family: Inter, Arial, sans-serif; font-size: 11pt; }
+.presence td + td { justify-content: center; }
 .presence .sig { width: 58mm; height: 16mm; }
 
 /* ── Main courante ─────────────────────────────────── */

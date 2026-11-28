@@ -116,7 +116,7 @@
     {{ entete(2) }}
     <div class="cadre-titre">Feuille de présence des intervenants</div>
     {{ infos_poste() }}
-    <table class="presence">
+    <table class="grille presence">
         <thead><tr><th>Nom - Prénom</th><th>Signature</th></tr></thead>
         <tbody>{% for m in page %}<tr><td>{{ m.nom }}</td><td>{{ signature_svg(m.signature) }}</td></tr>{% endfor %}</tbody>
     </table>
