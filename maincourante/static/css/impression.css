@@ -56,7 +56,8 @@ body {
 
 /* ── Grande zone vide barree d'un trait en travers ─── */
 .zone-vide { position: relative; }
-.biffure { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* Le trait est coupe au bord de sa zone : son extremite ne depasse pas du coin */
+.biffure { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
 .biffure line { stroke: #000; stroke-width: 1.3px; }
 
 /* ── Lignes de formulaire « Libelle : ........ » ───── */
