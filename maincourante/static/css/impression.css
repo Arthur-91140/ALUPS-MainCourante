@@ -148,7 +148,9 @@ table { width: 100%; }
 /* Traits en contours (voir .grille) : la colonne « N° inter » est un cadre
    dont les cotes gauche et droit font les deux separations, et l'en-tete un
    cadre superpose a celui du tableau. */
-.mc { border: 1px solid #000; position: relative; min-height: 255mm; }
+.mc { border: 1px solid #000; position: relative; min-height: 255mm; display: flex; flex-direction: column; }
+/* Place restante sous la derniere entree, barree d'un trait en travers */
+.mc-reste { flex: 1; }
 .mc::before {
     content: ""; position: absolute; top: -1px; bottom: -1px; left: 19mm; width: calc(21mm + 1px);
     border: 1px solid #000;
