@@ -10,6 +10,8 @@
     <script type="module" src="{{ statique('js/admin.js') }}"></script>
 </head>
 <body>
+{# Champ vide : un Ø barré, pour que rien ne puisse y être ajouté après coup #}
+{% macro ou_vide(valeur) %}{% if valeur is not defined or valeur is none or (valeur is string and not valeur.strip()) %}<span class="vide">Ø</span>{% else %}{{ valeur }}{% endif %}{% endmacro %}
 {% macro entete(variante) %}
 <header class="entete">
     <img src="{{ statique('img/logo-fsfcb.png') }}" alt="" class="logo">
@@ -19,12 +21,12 @@
         <div>CREATRICE EN FRANCE DU SECOURISME MODERNE EN 1892</div>
         {% if variante == 1 %}<div>AGREMENT DE SECURITE CIVILE PAR ARRETE DU 03 OCTOBRE 2009 : IOCE0923271A</div>
         {% else %}<div>AGREMENT DE SECURITE CIVILE PAR ARRETE DU 3 OCTOBRE 2006 : IOCE 0904353A</div>{% endif %}
-        <div class="cd">CD <span class="val">{{ cd }}</span> ASSOCIATION <span class="val pointille">{{ association }}</span></div>
+        <div class="cd">CD <span class="val">{{ ou_vide(cd) }}</span> ASSOCIATION <span class="val pointille">{{ ou_vide(association) }}</span></div>
     </div>
 </header>
 {% endmacro %}
 {% macro champ(libelle, valeur, classe='') %}
-<div class="lf {{ classe }}"><span class="lib">{{ libelle }} :</span><span class="val pointille">{{ valeur }}</span></div>
+<div class="lf {{ classe }}"><span class="lib">{{ libelle }} :</span><span class="val pointille">{{ ou_vide(valeur) }}</span></div>
 {% endmacro %}
 {# Choix : l'utile entouré, les mentions inutiles barrées (rien si aucun choix) #}
 {% macro mention(libelle, valeur, choix) %}<span class="{{ 'entoure' if choix == valeur else ('barre' if choix) }}">{{ libelle }}</span>{% endmacro %}
@@ -59,7 +61,7 @@
     {{ infos_poste() }}
 
     <div class="sous-titre">Personnel</div>
-    <div class="lf chef-poste"><span class="lib gras">Chef de poste :</span><span class="val pointille">{{ p.chef_poste }}</span></div>
+    <div class="lf chef-poste"><span class="lib gras">Chef de poste :</span><span class="val pointille">{{ ou_vide(p.chef_poste) }}</span></div>
 
     <table class="grille equipes">
         <thead><tr><th></th><th>Équipe 1 + Binôme 1</th><th>Équipe 2 + Binôme 2</th></tr></thead>
@@ -67,7 +69,7 @@
         {% for l in equipes %}
             <tr>
                 {% if l.premier %}<th rowspan="{{ l.rang }}" class="rang-{{ l.rang }}">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</th>{% endif %}
-                <td>{{ l.cellules[0] }}</td><td>{{ l.cellules[1] }}</td>
+                <td>{{ ou_vide(l.cellules[0]) }}</td><td>{{ ou_vide(l.cellules[1]) }}</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -76,16 +78,16 @@
     <div class="sous-titre">Véhicule</div>
     {% for v in vehicules %}
     <div class="lf3">
-        <div class="lf"><span class="lib">immatriculation {{ loop.index }} :</span><span class="val pointille">{{ v.immat }}</span></div>
-        <div class="lf"><span class="lib">Rôle</span><span class="val pointille">{{ v.role }}</span></div>
-        <div class="lf"><span class="lib">nom du chauffeur :</span><span class="val pointille">{{ v.chauffeur }}</span></div>
+        <div class="lf"><span class="lib">immatriculation {{ loop.index }} :</span><span class="val pointille">{{ ou_vide(v.immat) }}</span></div>
+        <div class="lf"><span class="lib">Rôle</span><span class="val pointille">{{ ou_vide(v.role) }}</span></div>
+        <div class="lf"><span class="lib">nom du chauffeur :</span><span class="val pointille">{{ ou_vide(v.chauffeur) }}</span></div>
     </div>
     {% endfor %}
     <div class="sous-titre">Matériel</div>
     <div class="lf lots"><span class="lib">nombre de lots :</span>
-        <span class="lot">A <span class="val pointille">{{ p.lots_a if p.lots_a is not none }}</span></span>
-        <span class="lot">B <span class="val pointille">{{ p.lots_b if p.lots_b is not none }}</span></span>
-        <span class="lot">C <span class="val pointille">{{ p.lots_c if p.lots_c is not none }}</span></span></div>
+        <span class="lot">A <span class="val pointille">{{ ou_vide(p.lots_a) }}</span></span>
+        <span class="lot">B <span class="val pointille">{{ ou_vide(p.lots_b) }}</span></span>
+        <span class="lot">C <span class="val pointille">{{ ou_vide(p.lots_c) }}</span></span></div>
     {{ champ('autres', p.materiel_autres, 'lots') }}
 
     <div class="cadre synthese">
@@ -130,15 +132,15 @@
 {% for page in pages_mc %}
 <section class="page page-mc">
     <div class="titre-mc">MAIN COURANTE</div>
-    <div class="lf date-mc"><span class="lib">Date :</span><span class="val pointille">{{ date }}</span>
+    <div class="lf date-mc"><span class="lib">Date :</span><span class="val pointille">{{ ou_vide(date) }}</span>
         <span class="pagination">{{ loop.index }} / {{ loop.length }}</span></div>
     <div class="mc">
         <div class="mc-tete"><span>Heure</span><span>N° inter</span><span>Observations</span></div>
         <div class="mc-corps">
         {% for e in page %}
             <div class="mc-entree">
-                <span class="mc-heure">{{ e.heure }}</span>
-                <span class="mc-num">{{ e.numero }}</span>
+                <span class="mc-heure">{{ ou_vide(e.heure) }}</span>
+                <span class="mc-num">{{ ou_vide(e.numero) }}</span>
                 <div class="mc-obs">
                     {% for gauche, droite, classe in e.lignes %}
                     <div class="mc-ligne {{ classe }}"><span>{{ gauche }}</span>{% if droite %}<span class="droite">{{ droite }}</span>{% endif %}</div>

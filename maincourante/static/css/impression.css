@@ -34,6 +34,8 @@ body {
 }
 
 .val { font-family: Inter, Arial, sans-serif; font-size: 10.5pt; }
+.vide { font-family: Inter, Arial, sans-serif; font-weight: 600; }
+.grille td .vide { margin: 0 auto; }
 .gras { font-weight: 700; }
 
 /* ── En-tete ───────────────────────────────────────── */
