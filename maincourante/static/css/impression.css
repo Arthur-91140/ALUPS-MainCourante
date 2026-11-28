@@ -129,12 +129,19 @@ table { width: 100%; }
 .date-mc .lib { flex: 0 0 auto; font-size: 12pt; }
 .date-mc .pointille { flex: 0 0 120mm; }
 .pagination { margin-left: auto; font-family: Inter, Arial, sans-serif; font-size: 8.5pt; color: #444; }
+/* Traits en contours (voir .grille) : la colonne « N° inter » est un cadre
+   dont les cotes gauche et droit font les deux separations, et l'en-tete un
+   cadre superpose a celui du tableau. */
 .mc { border: 1px solid #000; position: relative; min-height: 255mm; }
-.mc::before, .mc::after { content: ""; position: absolute; top: 0; bottom: 0; border-left: 1px solid #000; }
-.mc::before { left: 19mm; }
-.mc::after { left: 40mm; }
+.mc::before {
+    content: ""; position: absolute; top: -1px; bottom: -1px; left: 19mm; width: calc(21mm + 1px);
+    border: 1px solid #000;
+}
 .mc-tete, .mc-entree { display: grid; grid-template-columns: 19mm 21mm 1fr; }
-.mc-tete { border-bottom: 1px solid #000; font-size: 12pt; text-align: center; height: 7mm; line-height: 7mm; }
+.mc-tete {
+    border: 1px solid #000; margin: -1px -1px 0; font-size: 12pt; text-align: center;
+    height: calc(7mm + 1px); line-height: 7mm;
+}
 .mc-entree { padding: 2.2mm 0 1.2mm; break-inside: avoid; page-break-inside: avoid; }
 .mc-heure, .mc-num { text-align: center; font-family: Inter, Arial, sans-serif; font-size: 10pt; padding-top: 0.2mm; }
 .mc-obs { padding: 0 3mm 0 4mm; font-family: Inter, Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; }
