@@ -131,6 +131,9 @@ table { width: 100%; }
 
 /* ── Feuille de presence ───────────────────────────── */
 .presence { grid-template-columns: 3fr 2fr; }
+/* Lignes vides finales regroupees dans une sous-grille qui porte le trait en
+   travers ; elle deborde d'un pixel comme une case pour garder les colonnes. */
+.presence tbody.zone-vide { display: grid; grid-column: 1 / -1; grid-template-columns: 3fr 2fr; margin: 0 -1px -1px 0; }
 .presence th { font-size: 10pt; font-weight: 700; padding: 0.6mm; }
 .presence td { min-height: 17mm; padding: 0 3mm; font-family: Inter, Arial, sans-serif; font-size: 11pt; }
 .presence td + td { justify-content: center; }
