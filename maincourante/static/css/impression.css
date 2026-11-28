@@ -30,7 +30,11 @@ body {
 @media print {
     body { background: #fff; }
     .barre-impression { display: none; }
-    .page { margin: 0; padding: 0; width: auto; min-height: 0; box-shadow: none; }
+    /* Chrome met la page en forme avec des marges arrondies au pixel, donc un
+       peu plus large (environ 1,1 px) que la zone qu'il imprime : sans cette
+       reserve, le bord droit de chaque cadre est rogne en un trait a peine
+       visible. */
+    .page { margin: 0; padding: 0 0.6mm 0 0; width: auto; min-height: 0; box-shadow: none; }
 }
 
 .val { font-family: Inter, Arial, sans-serif; font-size: 10.5pt; }
