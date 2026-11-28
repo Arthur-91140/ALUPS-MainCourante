@@ -13,7 +13,7 @@ import re
 from flask import current_app
 
 from .db import maintenant, transaction
-from .modele import (CHAMPS_SIGNATURE, CHAMPS_VALIDATION, TYPES_ELEMENTS,
+from .modele import (CHAMPS_SIGNATURE, CHAMPS_VALIDATION, HEURES_VALIDATION, TYPES_ELEMENTS,
                      ChampInvalide, date_trop_lointaine, valider_champs)
 
 RE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -83,21 +83,25 @@ def appliquer_une(db, poste, acces, op):
         if action == "valider":
             if acces["role"] != "chef":
                 raise Refus("droits", "Seul le chef de poste peut valider la main courante.")
-            champs = valider_champs("poste", op.get("champs"), CHAMPS_VALIDATION)
+            champs = valider_champs("poste", op.get("champs"), {**CHAMPS_VALIDATION, **HEURES_VALIDATION})
             manquants = [k for k in CHAMPS_VALIDATION if not champs.get(k)]
             if manquants:
                 raise Refus("invalide", "Signatures et nom de l'organisateur obligatoires.")
             donnees = json.loads(db.execute("SELECT donnees FROM postes WHERE id = ?",
                                             (poste_id,)).fetchone()[0])
-            donnees.update(champs)
+            heures_avant = {k: donnees.get(k) or "" for k in HEURES_VALIDATION}
+            donnees.update({k: v for k, v in champs.items() if v})
+            if not all(donnees.get(k) for k in HEURES_VALIDATION):
+                raise Refus("invalide", "Heure de fin du DPS et heure de retour au local obligatoires.")
             donnees["valide_par"] = auteur
             rev = _nouvelle_rev(db, poste_id)
             t = maintenant()
             db.execute("UPDATE postes SET donnees = ?, rev_donnees = ?, statut = 'validee', "
                        "valide_le = ? WHERE id = ?",
                        (json.dumps(donnees, ensure_ascii=False), rev, t, poste_id))
-            _tracer(db, poste_id, None, "poste", "validation", auteur,
-                    {"organisateur": [None, f"{champs['organisateur_prenom']} {champs['organisateur_nom']}"]})
+            trace = {"organisateur": [None, f"{champs['organisateur_prenom']} {champs['organisateur_nom']}"]}
+            trace.update({k: [heures_avant[k], donnees[k]] for k in HEURES_VALIDATION if donnees[k] != heures_avant[k]})
+            _tracer(db, poste_id, None, "poste", "validation", auteur, trace)
             return {"ok": True}
         raise Refus("invalide", "Opération inconnue.")
 

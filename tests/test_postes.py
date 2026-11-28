@@ -1,6 +1,7 @@
 """Creation, acces par code, synchronisation, verrouillage."""
 
 import io
+import json
 import uuid
 
 from conftest import ORIGINE, image_jpeg
@@ -120,11 +121,42 @@ def test_signature_validee(tel):
     assert ko.json["resultats"][0]["ok"] is False
 
 
-def _valider(tel, poste_id):
+def _valider(tel, poste_id, heures=None):
+    """Validation telle que l'envoie l'application : heures de fin demandees au chef."""
     sig = {"l": 300, "h": 150, "t": [[10, 10, 50, 60, 90, 20]]}
+    heures = {"h_fin": "18:30", "h_retour_local": "19:15"} if heures is None else heures
     return tel.sync(poste_id, [{"action": "valider", "type": "poste", "id": poste_id, "champs": {
         "signature_chef": sig, "signature_organisateur": sig,
-        "organisateur_nom": "MARTIN", "organisateur_prenom": "Paul"}}])
+        "organisateur_nom": "MARTIN", "organisateur_prenom": "Paul", **heures}}])
+
+
+def test_validation_exige_fin_du_dps_et_retour_au_local(tel):
+    poste_id, _ = tel.creer_poste(h_fin="")  # ni fin ni retour connus
+    tel.identite(poste_id)
+    for heures in ({}, {"h_fin": "18:40"}, {"h_retour_local": "19:25"}, {"h_fin": "", "h_retour_local": ""}):
+        rep = _valider(tel, poste_id, heures)
+        assert rep.json["resultats"][0]["raison"] == "invalide", heures
+        assert rep.json["statut"] != "validee"
+    assert _valider(tel, poste_id, {"h_fin": "25:00", "h_retour_local": "19:25"}).json["resultats"][0]["ok"] is False
+    # Heures deja saisies sur la fiche du poste : elles suffisent
+    tel.sync(poste_id, [{"action": "maj", "type": "poste", "id": poste_id,
+                         "champs": {"h_fin": "18:40", "h_retour_local": "19:25"}}])
+    rep = _valider(tel, poste_id, {})
+    assert rep.json["resultats"][0]["ok"] and rep.json["statut"] == "validee"
+
+
+def test_validation_enregistre_les_heures_et_les_trace(app, tel):
+    poste_id, _ = tel.creer_poste()  # fin prevue a 18h00, retour inconnu
+    tel.identite(poste_id)
+    rep = _valider(tel, poste_id, {"h_fin": "18:40", "h_retour_local": "19:25"})
+    assert rep.json["statut"] == "validee"
+    from maincourante.db import chemin_base, connecter
+    db = connecter(chemin_base(app))
+    donnees = json.loads(db.execute("SELECT donnees FROM postes WHERE id = ?", (poste_id,)).fetchone()[0])
+    assert (donnees["h_fin"], donnees["h_retour_local"]) == ("18:40", "19:25")
+    trace = json.loads(db.execute("SELECT champs FROM historique WHERE poste_id = ? AND action = 'validation'",
+                                  (poste_id,)).fetchone()[0])
+    assert trace["h_fin"] == ["18:00", "18:40"] and trace["h_retour_local"] == ["", "19:25"]
 
 
 def test_validation_reservee_au_chef_puis_verrou(tel, autre_tel):

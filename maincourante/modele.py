@@ -378,6 +378,13 @@ CHAMPS_VALIDATION = {
     "signature_organisateur": signature,
 }
 
+# Heures demandees au chef a la validation (fin reelle du DPS, retour au
+# local) ; la fiche du poste peut aussi les remplir avant
+HEURES_VALIDATION = {
+    "h_fin": heure,
+    "h_retour_local": heure,
+}
+
 TYPES_ELEMENTS = ("intervention", "evenement", "membre", "bilan")
 CHAMPS_SIGNATURE = {"signature", "signature_chef", "signature_organisateur"}
 

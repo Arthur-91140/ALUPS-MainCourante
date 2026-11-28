@@ -70,7 +70,8 @@ def test_parcours_complet_admin(app, tel):
         {"action": "creer", "type": "evenement", "id": str(uuid.uuid4()), "champs": {
             "categorie": "horodatage", "libelle": "Ouverture du poste au SAMU", "h_debut": "2026-10-23T08:00"}},
         {"action": "valider", "type": "poste", "id": poste_id, "champs": {
-            "signature_chef": sig, "signature_organisateur": sig, "organisateur_nom": "MARTIN", "organisateur_prenom": "Paul"}},
+            "signature_chef": sig, "signature_organisateur": sig, "organisateur_nom": "MARTIN", "organisateur_prenom": "Paul",
+            "h_fin": "18:00", "h_retour_local": "18:45"}},
     ])
     c = app.test_client()
     csrf = connecter_admin(app, c)
