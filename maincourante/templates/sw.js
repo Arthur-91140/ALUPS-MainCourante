@@ -9,11 +9,15 @@ const FICHIERS = {{ fichiers|tojson }};
 self.addEventListener("install", (e) => {
     e.waitUntil((async () => {
         const cache = await caches.open(VERSION);
-        const urls = [RACINE + "/", ...FICHIERS.map((u) => u.split("?")[0])];
+        const urls = [RACINE + "/", ...FICHIERS];
         await Promise.all(urls.map(async (u) => {
             try {
                 const rep = await fetch(u, { cache: "reload", credentials: "same-origin" });
-                if (rep.ok) await cache.put(u, rep);
+                if (!rep.ok) return;
+                // Cle versionnee (?v=) et cle nue pour les modules JS, qui
+                // s'importent entre eux sans version
+                if (u.includes("?")) await cache.put(u.split("?")[0], rep.clone());
+                await cache.put(u, rep);
             } catch (err) { /* fichier optionnel absent */ }
         }));
         await self.skipWaiting();
@@ -55,13 +59,22 @@ self.addEventListener("fetch", (e) => {
     }
 
     if (chemin.startsWith("/static/")) {
+        // La version (?v=) fait partie de la cle : un fichier change par un
+        // deploiement n'est jamais servi depuis une ancienne copie, meme
+        // avant la mise a jour du service worker (pages d'administration
+        // comprises). Hors ligne, n'importe quelle copie vaut mieux que rien.
         e.respondWith((async () => {
             const cache = await caches.open(VERSION);
-            const trouve = await cache.match(url.pathname);
+            const cle = url.pathname + url.search;
+            const trouve = await cache.match(cle);
             if (trouve) return trouve;
-            const rep = await fetch(req);
-            if (rep.ok) cache.put(url.pathname, rep.clone());
-            return rep;
+            try {
+                const rep = await fetch(req);
+                if (rep.ok) cache.put(cle, rep.clone());
+                return rep;
+            } catch (err) {
+                return (await caches.match(url.pathname, { ignoreSearch: true })) || Response.error();
+            }
         })());
     }
 });
