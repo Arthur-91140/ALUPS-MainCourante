@@ -29,8 +29,9 @@ de présence des intervenants* et *Main courante*.
 - **Événements** horodatés en un toucher, maraudes (départ, retour, deux
   secouristes), autres événements libres.
 - **Hors ligne** : tout se saisit sans réseau et part dès son retour.
-- **Validation** par le chef : vérifications, feuille de présence (si signature
-  sur écran), signature du chef, signature de l'organisateur qui ne voit que la
+- **Validation** par le chef : vérifications, heures réelles de fin du DPS et
+  de retour au local (obligatoires), feuille de présence (si signature sur
+  écran), signature du chef, signature de l'organisateur qui ne voit que la
   synthèse. La main courante est alors **verrouillée définitivement** et
   effacée des téléphones.
 - **Administration** (ROOT d'ALUPS-OPE uniquement) : liste, consultation,

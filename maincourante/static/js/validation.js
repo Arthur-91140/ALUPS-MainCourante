@@ -1,11 +1,12 @@
-// Validation de fin de poste : verifications, presence, signature du chef,
-// signature de l'organisateur (qui ne voit que la synthese), verrouillage.
+// Validation de fin de poste : verifications, heures de fin du DPS et de
+// retour au local, presence, signature du chef, signature de l'organisateur
+// (qui ne voit que la synthese), verrouillage.
 
 import { manquantsBilan } from "./bilans.js";
 import { apercuSignature, zoneSignature } from "./signature.js";
 import { casesSynthese } from "./vues.js";
 import { identiteManquante } from "./intervention.js";
-import { confirmer, dateFr, h, icone, nomComplet, toast, vider } from "./ui.js";
+import { champ, confirmer, dateFr, h, icone, nomComplet, toast, vider } from "./ui.js";
 
 export async function vueValidation({ vue, signal, poste }) {
     if (!poste.estChef) {
@@ -18,7 +19,7 @@ export async function vueValidation({ vue, signal, poste }) {
     const resultat = {};
     const d = poste.d;
     const numerique = d.presence === "numerique";
-    const etapes = ["verif", ...(numerique ? ["presence"] : []), "chef", "organisateur"];
+    const etapes = ["verif", "heures", ...(numerique ? ["presence"] : []), "chef", "organisateur"];
     let index = 0;
 
     const cadre = (contenu) => vider(vue,
@@ -29,7 +30,7 @@ export async function vueValidation({ vue, signal, poste }) {
         h("div", { class: "etapes" }, etapes.map((_, i) => h("span", { class: i < index ? "faite" : i === index ? "active" : "" }))),
         contenu);
 
-    const afficher = () => ({ verif, presence, chef, organisateur })[etapes[index]]();
+    const afficher = () => ({ verif, heures, presence, chef, organisateur })[etapes[index]]();
     const suivant = () => { index += 1; afficher(); window.scrollTo(0, 0); };
 
     function verif() {
@@ -45,9 +46,10 @@ export async function vueValidation({ vue, signal, poste }) {
         const manquePoste = [["manif_nature", "nature de la manifestation"], ["manif_lieu", "lieu"], ["date", "date"], ["nature", "nature du DPS"]]
             .filter(([k]) => !d[k]).map(([, l]) => l);
         if (manquePoste.length) { bloquant = true; lignes.push(ligne("ko", `Données du poste à compléter : ${manquePoste.join(", ")}.`, `#/p/${poste.id}/poste`)); }
-        const heures = [["h_debut", "début du DPS"], ["h_fin", "fin du DPS"], ["h_depart_local", "départ du local"], ["h_retour_local", "retour au local"]]
+        // Fin du DPS et retour au local : demandes a l'etape suivante
+        const horaires = [["h_debut", "début du DPS"], ["h_depart_local", "départ du local"]]
             .filter(([k]) => !d[k]).map(([, l]) => l);
-        if (heures.length) lignes.push(ligne("attention", `Horaires non renseignés : ${heures.join(", ")}.`, `#/p/${poste.id}/poste`));
+        if (horaires.length) lignes.push(ligne("attention", `Horaires non renseignés : ${horaires.join(", ")}.`, `#/p/${poste.id}/poste`));
         if (!d.chef_poste) lignes.push(ligne("attention", "Chef de poste non indiqué.", `#/p/${poste.id}/equipe`));
         const membres = poste.membres();
         if (!membres.length) lignes.push(ligne("attention", "Aucun intervenant dans l'équipe.", `#/p/${poste.id}/equipe`));
@@ -65,6 +67,31 @@ export async function vueValidation({ vue, signal, poste }) {
         if (!navigator.onLine) lignes.push(ligne("attention", "Pas de réseau : la validation partira dès que possible ; la main courante sera bloquée sur ce téléphone dès maintenant."));
         cadre(h("div", null, h("div", { class: "section" }, h("div", { class: "fsec" }, icone("list-check"), "Vérifications"), lignes),
             h("button", { type: "button", class: "btn btn-primary btn-lg btn-bloc", disabled: bloquant, onclick: suivant }, "Continuer", icone("arrow-right"))));
+    }
+
+    // Heures reelles de fin, obligatoires : preremplies avec ce qui est connu
+    // (prevu par OPE ou saisi sur la fiche du poste), a verifier ou corriger
+    function heures() {
+        const fin = h("input", { class: "input", type: "time", name: "h_fin", value: resultat.h_fin || poste.d.h_fin || "" });
+        const retour = h("input", { class: "input", type: "time", name: "h_retour_local",
+            value: resultat.h_retour_local || poste.d.h_retour_local || "" });
+        cadre(h("div", null, h("div", { class: "section" },
+            h("div", { class: "fsec" }, icone("clock"), "Fin du poste"),
+            h("p", { class: "muted mb" }, "Heures réelles : vérifiez-les ou corrigez-les."),
+            h("div", { class: "fgrid toujours" },
+                champ("Fin du DPS", fin, { requis: true }),
+                champ("Retour au local", retour, { requis: true }))),
+            h("button", { type: "button", class: "btn btn-primary btn-lg btn-bloc", onclick: async () => {
+                if (!fin.value || !retour.value) return toast("Indiquez l'heure de fin du DPS et l'heure de retour au local.", "warning");
+                resultat.h_fin = fin.value;
+                resultat.h_retour_local = retour.value;
+                // Enregistrees tout de suite : la synthese montree a l'organisateur
+                // calcule la duree du poste avec l'heure de fin reelle
+                if (fin.value !== poste.d.h_fin || retour.value !== poste.d.h_retour_local) {
+                    await poste.maj("poste", poste.id, { h_fin: fin.value, h_retour_local: retour.value });
+                }
+                suivant();
+            } }, "Continuer", icone("arrow-right"))));
     }
 
     function presence() {
