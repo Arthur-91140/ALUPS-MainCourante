@@ -69,6 +69,12 @@ body {
 .espace { height: 2mm; }
 .nature .choix, .synthese .choix { flex: 1; display: flex; gap: 12mm; padding-left: 8mm; }
 .entoure { border: 1.3px solid #000; border-radius: 50%; padding: 0 2mm; margin: 0 -2.3mm; }
+/* Rature : un trait plein de 2 px, assez epais pour rester dans l'apercu. */
+.barre { position: relative; }
+.barre::after {
+    content: ""; position: absolute; left: -0.8mm; right: -0.8mm; top: calc(52% - 1px); height: 2px;
+    background: #000;
+}
 
 .sous-titre { font-weight: 700; margin-top: 1.5mm; }
 .chef-poste { margin: 0 0 1mm; }

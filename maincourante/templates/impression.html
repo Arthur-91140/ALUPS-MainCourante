@@ -26,6 +26,8 @@
 {% macro champ(libelle, valeur, classe='') %}
 <div class="lf {{ classe }}"><span class="lib">{{ libelle }} :</span><span class="val pointille">{{ valeur }}</span></div>
 {% endmacro %}
+{# Choix : l'utile entouré, les mentions inutiles barrées (rien si aucun choix) #}
+{% macro mention(libelle, valeur, choix) %}<span class="{{ 'entoure' if choix == valeur else ('barre' if choix) }}">{{ libelle }}</span>{% endmacro %}
 {% macro infos_poste() %}
 <div class="bloc-infos">
     {{ champ('Nature de la manifestation', p.manif_nature) }}
@@ -39,8 +41,8 @@
     <div class="lf2">{{ champ('Heure de début du DPS', heures.h_debut) }}{{ champ('Heure de fin du DPS', heures.h_fin) }}</div>
     <div class="lf2">{{ champ('Heure de départ du local', heures.h_depart_local) }}{{ champ('Heure de retour au local', heures.h_retour_local) }}</div>
     <div class="lf2 nature">
-        <div class="lf"><span class="lib">Nature du DPS :</span><span class="choix"><span class="{{ 'entoure' if p.nature == 'PAPS' }}">PAPS</span></span></div>
-        <div class="lf"><span class="lib"></span><span class="choix"><span class="{{ 'entoure' if p.nature == 'DPS' }}">DPS</span></span></div>
+        <div class="lf"><span class="lib">Nature du DPS :</span><span class="choix">{{ mention('PAPS', 'PAPS', p.nature) }}</span></div>
+        <div class="lf"><span class="lib"></span><span class="choix">{{ mention('DPS', 'DPS', p.nature) }}</span></div>
     </div>
 </div>
 {% endmacro %}
@@ -92,8 +94,8 @@
         <div class="lf2">{{ champ("Nombre d'évacuations", synthese.evac) }}{{ champ('Nombre de personnes', synthese.personnes) }}</div>
         <div class="lf2">
             <div class="lf"><span class="lib">Utilisation DAE :</span><span class="choix">
-                <span class="{{ 'entoure' if synthese.dae == 'oui' }}">Oui</span>
-                <span class="{{ 'entoure' if synthese.dae == 'non' }}">Non</span></span></div>
+                {{ mention('Oui', 'oui', synthese.dae) }}
+                {{ mention('Non', 'non', synthese.dae) }}</span></div>
             {{ champ('Cumul horaire', synthese.cumul) }}
         </div>
     </div>
