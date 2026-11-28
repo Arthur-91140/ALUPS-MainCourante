@@ -10,6 +10,16 @@
    restent aussi legers qu'un trait plein et ne disparaissent jamais. */
 :root { --trait: 1.5px; --pointille: 2px; }
 
+/* L'apercu de Firefox efface encore parfois un trait droit de 1 pt, cale au
+   pixel d'ecran ; un arrondi imperceptible le fait tracer avec anticrenelage,
+   comme les ellipses, toujours visibles. Reserve a Firefox : dans Chrome,
+   l'arrondi ferait des cadres des surfaces pleines au lieu de contours. */
+@supports (-moz-appearance: none) {
+    .cadre-titre, .cadre, .grille th, .grille td, .grille .case, .mc, .mc::before, .mc-tete {
+        border-radius: 0.3px;
+    }
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
