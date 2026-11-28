@@ -237,6 +237,8 @@ def preparer(poste, elements, parametres):
     pages_presence = [presence[i:i + PRESENCE_PAR_PAGE] for i in range(0, max(len(presence), 1), PRESENCE_PAR_PAGE)]
     for page in pages_presence:
         page += [{"nom": "", "signature": None}] * (PRESENCE_PAR_PAGE - len(page))
+    # Lignes vides finales retirees : le gabarit barre d'un trait celles qui restent
+    observations = (p.get("observations") or "").rstrip()
     return {
         "p": p, "cd": parametres["cd"], "association": parametres["association"],
         "date": date_fr(jour), "adresse": adresse[:3],
@@ -244,7 +246,7 @@ def preparer(poste, elements, parametres):
         "equipes": grille_equipes(membres), "vehicules": vehicules[:2], "synthese": synth,
         "presence_numerique": p.get("presence") == "numerique", "pages_presence": pages_presence,
         "pages_mc": paginer_main_courante(_entrees(elements, jour)),
-        "observations": [l for l in (p.get("observations") or "").split("\n")],
+        "observations": observations.split("\n") if observations else [],
         "signature_chef": p.get("signature_chef"),
         "signature_organisateur": p.get("signature_organisateur"),
         "organisateur": " ".join(x for x in (p.get("organisateur_prenom", ""),

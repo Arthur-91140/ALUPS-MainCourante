@@ -28,6 +28,9 @@
 {% macro champ(libelle, valeur, classe='') %}
 <div class="lf {{ classe }}"><span class="lib">{{ libelle }} :</span><span class="val pointille">{{ ou_vide(valeur) }}</span></div>
 {% endmacro %}
+{# Grande zone vide : un trait en travers, du coin haut gauche au coin bas droit
+   de son conteneur (classe zone-vide) #}
+{% macro biffure() %}<svg class="biffure" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="100" vector-effect="non-scaling-stroke"/></svg>{% endmacro %}
 {# Choix : l'utile entouré, les mentions inutiles barrées (rien si aucun choix) #}
 {% macro mention(libelle, valeur, choix) %}<span class="{{ 'entoure' if choix == valeur else ('barre' if choix) }}">{{ libelle }}</span>{% endmacro %}
 {% macro infos_poste() %}
@@ -104,7 +107,10 @@
 
     <div class="cadre observations">
         <div class="cadre-sous-titre">Observations</div>
-        {% for l in (observations + ['', '', ''])[:[3, observations|length]|max] %}<div class="ligne-obs">{{ l }}</div>{% endfor %}
+        {% for l in observations %}<div class="ligne-obs">{{ l }}</div>{% endfor %}
+        {% if observations|length < 3 %}<div class="zone-vide">
+            {% for _ in range(3 - observations|length) %}<div class="ligne-obs"></div>{% endfor %}{{ biffure() }}
+        </div>{% endif %}
     </div>
     <div class="signatures">
         <div><div>Signature du chef de poste</div>{{ signature_svg(signature_chef) }}</div>
