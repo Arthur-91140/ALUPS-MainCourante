@@ -71,7 +71,8 @@
     <div class="grille equipes">
         <div class="case tete l-1 c-1"></div><div class="case tete l-1 c-2">Équipe 1 + Binôme 1</div><div class="case tete l-1 c-3">Équipe 2 + Binôme 2</div>
         {% for l in equipes %}{% set rang = loop.index + 1 %}
-            {% if l.premier %}<div class="case tete l-{{ rang }} n-{{ l.rang }} c-1">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</div>{% endif %}
+            {% if l.premier %}<div class="case tete l-{{ rang }} n-{{ l.rang }} c-1">{{ l.libelle if l.fonction != 'equipier' else 'Équipiers secouristes' }}{{ 's' if l.fonction == 'secouriste' }}</div>
+            <div class="separation l-{{ rang }}"></div>{% endif %}
             <div class="case nom l-{{ rang }} c-2">{{ l.cellules[0] }}</div><div class="case nom l-{{ rang }} c-3">{{ l.cellules[1] }}</div>
         {% endfor %}
         {% for b in biffures_equipes %}<div class="zone-vide l-{{ b.ligne }} n-{{ b.nb }} c-{{ b.colonne }}">{{ biffure() }}</div>{% endfor %}

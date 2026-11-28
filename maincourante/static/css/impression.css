@@ -113,6 +113,11 @@ table { width: 100%; }
    element positionne en absolu directement dans la grille n'est pas imprime
    par Chrome, d'ou ce bloc intermediaire. */
 .equipes .zone-vide { margin: 0 -1px -1px 0; }
+/* Trait gras au-dessus de chaque competence (Chef, Equipiers, Secouristes...) */
+.equipes .separation {
+    grid-column: 1 / -1; align-self: start; position: relative;
+    height: 2px; margin: -0.5px -1px 0 0; background: #000;
+}
 /* Placement dans la grille : ligne de depart (l-), nombre de lignes (n-), colonne (c-) */
 .l-1 { grid-row-start: 1; } .l-2 { grid-row-start: 2; } .l-3 { grid-row-start: 3; } .l-4 { grid-row-start: 4; }
 .l-5 { grid-row-start: 5; } .l-6 { grid-row-start: 6; } .l-7 { grid-row-start: 7; }
