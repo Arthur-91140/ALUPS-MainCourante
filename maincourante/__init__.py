@@ -147,7 +147,12 @@ def create_app(**surcharges):
             messages = {401: "Accès expiré : saisissez à nouveau le code du poste.",
                         404: "Introuvable.", 413: "Fichier trop lourd.", 405: "Méthode refusée."}
             return jsonify({"erreur": messages.get(e.code, e.description)}), e.code
-        return render_template("erreur.html", code=e.code, message=e.description), e.code
+        # Les descriptions par defaut de Werkzeug sont en anglais
+        pages = {400: "La demande est invalide.", 401: "Accès expiré.", 403: "Accès refusé.",
+                 404: "Cette page n'existe pas.", 405: "Méthode refusée.",
+                 409: "Action impossible dans l'état actuel de la main courante.", 413: "Fichier trop lourd.",
+                 429: "Trop de demandes : patientez quelques minutes.", 500: "Erreur du serveur."}
+        return render_template("erreur.html", code=e.code, message=pages.get(e.code, e.description)), e.code
 
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
     if app.config["PREFIX"]:
