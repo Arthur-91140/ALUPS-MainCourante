@@ -8,7 +8,7 @@
 .admin-nav { display: flex; gap: 0.4rem; align-items: center; }
 .en-ligne { display: inline; }
 
-.admin-contenu { max-width: 1150px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.admin-contenu { max-width: 1150px; margin: 0 auto; padding: 1.5rem var(--marge-d) 3rem var(--marge-g); }
 .admin-barre { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
 .admin-barre h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 0.6rem; color: var(--g800); }
 .admin-barre h1 i { color: var(--blue); }
