@@ -14,8 +14,10 @@
 .admin-barre h1 i { color: var(--blue); }
 .retour-lien { color: var(--g500); }
 
-.admin-grid { display: grid; gap: 1rem; }
-@media (min-width: 900px) { .admin-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+/* minmax(0, ...) : un contenu insecable (badge) ne peut plus elargir la
+   colonne au-dela de l'ecran */
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 900px) { .admin-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 .admin-grid > .section { margin-bottom: 0; }
 .admin-grid + .section { margin-top: 1rem; }
 
@@ -37,8 +39,10 @@ tr.cliquable:hover { background: var(--blue-50); }
     font-weight: 700; font-size: 0.78rem; background: var(--blue-50); color: var(--blue);
 }
 
-.infos { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; font-size: 0.9rem; }
+.infos { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45rem 1rem; font-size: 0.9rem; }
 .infos dt { color: var(--g500); font-weight: 600; }
+.infos dd { overflow-wrap: anywhere; }
+.infos .badge { white-space: normal; }
 .multiligne { white-space: pre-line; }
 .code-admin { font: 800 1.4rem 'Inter', sans-serif; letter-spacing: 0.12em; color: var(--blue); }
 
