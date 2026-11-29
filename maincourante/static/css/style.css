@@ -360,7 +360,7 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
     font-weight: 800; font-size: 0.8rem; color: #fff; background: var(--red);
     border-radius: var(--radius-xs); padding: 0.1rem 0.45rem; font-variant-numeric: tabular-nums;
 }
-.terminee .carte-inter-num { background: var(--green-dark); }
+.terminee .carte-inter-num, .carte-inter-num.fini { background: var(--green-dark); }
 .carte-inter-nom { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carte-inter-duree { font-weight: 700; font-size: 0.85rem; color: var(--red); font-variant-numeric: tabular-nums; }
 .carte-inter-duree.long { animation: pulse 1.6s infinite; }
