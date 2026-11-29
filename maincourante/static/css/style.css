@@ -675,6 +675,7 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
     .topbar-logo { height: 36px; }
     /* Plus de place pour le nom du poste sur les petits telephones */
     .topbar { gap: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+    .topbar.etat-alerte .topbar-marque { display: none; }
 }
 
 @media (min-width: 900px) {

@@ -126,7 +126,12 @@ function afficherCadre(poste, route = "") {
     document.body.classList.toggle("avec-nav", dansPoste);
     nav.hidden = !dansPoste;
     menuBtn.hidden = !poste;
-    if (!poste) { titre.replaceChildren(); pastilleSync.hidden = true; return; }
+    if (!poste) {
+        titre.replaceChildren();
+        pastilleSync.hidden = true;
+        pastilleSync.parentElement.classList.remove("etat-alerte");
+        return;
+    }
     majTitre(poste);
     afficherEtat(poste.etat);
     const onglets = [
@@ -166,6 +171,9 @@ function afficherEtat(etat) {
     const attente = etat.attente && etat.code !== "ok" ? etat.attente : 0;
     const aAgir = ["session", "erreur", "identite"].includes(etat.code);
     pastilleSync.hidden = !courant || !(aAgir || etat.code === "horsligne");
+    // Pastille avec du texte : sur un petit ecran, le logo laisse sa place
+    // au nom du poste
+    pastilleSync.parentElement.classList.toggle("etat-alerte", aAgir && !pastilleSync.hidden);
     pastilleSync.title = libelle + (attente ? ` : ${attente} saisie(s) en attente` : "");
     pastilleSync.setAttribute("aria-label", `Synchronisation : ${pastilleSync.title}`);
     if (aAgir) {
