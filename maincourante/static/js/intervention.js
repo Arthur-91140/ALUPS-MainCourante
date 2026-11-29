@@ -106,13 +106,17 @@ export async function vueIntervention({ vue, signal, poste, params }) {
         const dd = d();
         const a = age(dd.naissance, jour);
         const el = poste.elements.get(id);
+        // Nom sur toute la largeur, age et duree en dessous : un nom long ne
+        // cache plus l'age (mineur) sur les petits ecrans
         vider(entete,
             h("a", { class: "retour btn btn-ghost btn-sm", href: `#/p/${poste.id}`, "aria-label": "Retour" }, icone("arrow-left")),
             h("span", { class: "carte-inter-num" + (dd.statut === "terminee" ? " fini" : "") }, el.numero ? `N°${el.numero}` : "N°…"),
-            h("span", { class: "inter-entete-nom" }, nomComplet(dd) || "Victime",
-                a !== null ? h("span", { class: "age" + (a < 18 ? " mineur" : "") }, ` · ${a} ans`) : null),
-            dd.statut === "terminee" ? h("span", { class: "badge badge-vert" }, "Terminée")
-                : h("span", { class: "carte-inter-duree" }, dureeDepuis(dd.h_arrivee)),
+            h("div", { class: "inter-entete-corps" },
+                h("div", { class: "inter-entete-nom" }, nomComplet(dd) || "Victime"),
+                h("div", { class: "inter-entete-infos" },
+                    a !== null ? h("span", { class: "age" + (a < 18 ? " mineur" : "") }, a < 18 ? `${a} ans — MINEUR` : `${a} ans`) : null,
+                    dd.statut === "terminee" ? h("span", { class: "badge badge-vert" }, "Terminée")
+                        : h("span", { class: "carte-inter-duree" }, dureeDepuis(dd.h_arrivee)))),
             lecture ? null : h("button", { type: "button", class: "btn btn-ghost btn-sm", "aria-label": "Supprimer l'intervention", onclick: supprimer }, icone("trash")));
     };
     const supprimer = async () => {
