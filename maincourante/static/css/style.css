@@ -526,6 +526,8 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
 .verif .ok { color: var(--green); }
 .verif .ko { color: var(--red); }
 .verif .attention { color: var(--orange); }
+/* Lien « Corriger » dans le texte : zone de toucher agrandie sans bouger la ligne */
+.verif a { padding: 0.5rem 0.25rem; font-weight: 600; }
 
 .organisateur-synthese { font-size: 1rem; }
 .organisateur-synthese .synthese-case b { font-size: 1.6rem; }
