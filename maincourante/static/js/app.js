@@ -126,8 +126,7 @@ function afficherCadre(poste, route = "") {
     document.body.classList.toggle("avec-nav", dansPoste);
     nav.hidden = !dansPoste;
     menuBtn.hidden = !poste;
-    pastilleSync.hidden = !poste;
-    if (!poste) { titre.replaceChildren(); return; }
+    if (!poste) { titre.replaceChildren(); pastilleSync.hidden = true; return; }
     majTitre(poste);
     afficherEtat(poste.etat);
     const onglets = [
@@ -155,16 +154,27 @@ function majPastilles(poste) {
     p.textContent = n;
 }
 
+// Rien tant que la synchronisation se fait (envoi compris, pour que le titre
+// ne bouge pas a chaque saisie) : la place va au nom du poste. Hors ligne,
+// une icone et le nombre de saisies en attente ; le texte quand il faut agir.
 function afficherEtat(etat) {
     const libelles = {
         ok: "À jour", envoi: "Envoi…", horsligne: "Hors ligne", session: "Accès expiré",
         identite: "Identité ?", erreur: "Erreur",
     };
-    let texte = libelles[etat.code] || "";
-    if (etat.attente && etat.code !== "ok") texte += ` · ${etat.attente}`;
-    pastilleSync.textContent = texte;
-    pastilleSync.className = "etat-sync " + ({ envoi: "envoi", horsligne: "horsligne" }[etat.code]
-        || (["session", "erreur", "identite"].includes(etat.code) ? "erreur" : ""));
+    const libelle = libelles[etat.code] || "";
+    const attente = etat.attente && etat.code !== "ok" ? etat.attente : 0;
+    const aAgir = ["session", "erreur", "identite"].includes(etat.code);
+    pastilleSync.hidden = !courant || !(aAgir || etat.code === "horsligne");
+    pastilleSync.title = libelle + (attente ? ` : ${attente} saisie(s) en attente` : "");
+    pastilleSync.setAttribute("aria-label", `Synchronisation : ${pastilleSync.title}`);
+    if (aAgir) {
+        pastilleSync.replaceChildren(libelle + (attente ? ` · ${attente}` : ""));
+        pastilleSync.className = "etat-sync erreur";
+    } else {
+        pastilleSync.replaceChildren(icone("wifi-off"), attente ? h("span", null, attente) : "");
+        pastilleSync.className = "etat-sync horsligne compacte";
+    }
 }
 
 pastilleSync.addEventListener("click", () => {

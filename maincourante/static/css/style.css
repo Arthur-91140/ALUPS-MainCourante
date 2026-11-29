@@ -111,6 +111,9 @@ button { font: inherit; color: inherit; }
 .etat-sync.envoi::before { animation: pulse 1s infinite; }
 .etat-sync.horsligne { background: var(--orange-50); color: var(--orange-dark); }
 .etat-sync.erreur { background: var(--red-50); color: var(--red); }
+/* Hors ligne : icone et nombre en attente, sans texte ni point */
+.etat-sync.compacte { padding: 0.3rem 0.5rem; font-size: 0.8rem; flex-shrink: 0; }
+.etat-sync.compacte::before { display: none; }
 
 @keyframes pulse { 50% { opacity: 0.3; } }
 
