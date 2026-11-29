@@ -529,6 +529,14 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
 .lot-nom { font-size: 0.78rem; font-weight: 700; color: var(--g600); }
 .lots .stepper button { width: 34px; }
 .lots .stepper output { min-width: 28px; }
+/* Trois compteurs cote a cote ne tiennent pas sous 380 px : un lot par ligne */
+@media (max-width: 380px) {
+    .lots { grid-template-columns: 1fr; justify-content: stretch; }
+    .lot { flex-direction: row; justify-content: space-between; }
+    .lot-nom { font-size: 0.88rem; }
+    .lots .stepper button { width: 42px; }
+    .lots .stepper output { min-width: 42px; }
+}
 
 /* ── Journal ───────────────────────────────────────── */
 
