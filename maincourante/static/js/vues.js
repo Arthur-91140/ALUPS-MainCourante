@@ -174,11 +174,13 @@ export async function vuePosteAccueil({ vue, signal, poste }) {
                             .filter(Boolean).join(" · "))),
                     poste.p.code ? h("a", { class: "btn btn-outline btn-sm", "data-c": "blue", href: `#/p/${poste.id}/partage` },
                         icone("qr-code"), " Code") : null),
+                // Cesures conditionnelles : les libelles passent sur deux
+                // lignes sur les plus petits telephones au lieu de deborder
                 h("div", { class: "compteurs" },
                     h("div", { class: "compteur-bloc" }, h("b", null, enCours.length), h("span", null, "En cours")),
-                    h("div", { class: "compteur-bloc" }, h("b", null, inters.length), h("span", null, "Interventions")),
+                    h("div", { class: "compteur-bloc" }, h("b", null, inters.length), h("span", null, "Inter­ventions")),
                     h("div", { class: "compteur-bloc" }, h("b", null, inters.filter((i) => i.donnees.depart_mode === "EVAC").length),
-                        h("span", null, "Évacuations")))),
+                        h("span", null, "Évacua­tions")))),
             !poste.verrouille ? h("div", { class: "section" },
                 h("div", { class: "fsec" }, icone("stopwatch"), "Noter dans la main courante"),
                 h("div", { class: "chips chips-defile" },

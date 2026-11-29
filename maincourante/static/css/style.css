@@ -377,7 +377,7 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
 .poste-tete p { font-size: 0.84rem; color: var(--g500); }
 .compteurs { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
 .compteur-bloc {
-    flex: 1; background: var(--g50); border-radius: var(--radius-sm); padding: 0.5rem; text-align: center;
+    flex: 1 1 auto; min-width: 0; background: var(--g50); border-radius: var(--radius-sm); padding: 0.5rem; text-align: center;
 }
 .compteur-bloc b { display: block; font-size: 1.35rem; color: var(--blue); font-variant-numeric: tabular-nums; }
 .compteur-bloc span { font-size: 0.7rem; font-weight: 600; color: var(--g500); text-transform: uppercase; letter-spacing: 0.04em; }
