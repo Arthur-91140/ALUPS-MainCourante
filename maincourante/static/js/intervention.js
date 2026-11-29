@@ -112,7 +112,7 @@ export async function vueIntervention({ vue, signal, poste, params }) {
             h("a", { class: "retour btn btn-ghost btn-sm", href: `#/p/${poste.id}`, "aria-label": "Retour" }, icone("arrow-left")),
             h("span", { class: "carte-inter-num" + (dd.statut === "terminee" ? " fini" : "") }, el.numero ? `N°${el.numero}` : "N°…"),
             h("div", { class: "inter-entete-corps" },
-                h("div", { class: "inter-entete-nom" }, nomComplet(dd) || "Victime"),
+                h("div", { class: "inter-entete-nom" }, nomComplet(dd) || (dd.dossard ? `Dossard ${dd.dossard}` : "Victime")),
                 h("div", { class: "inter-entete-infos" },
                     a !== null ? h("span", { class: "age" + (a < 18 ? " mineur" : "") }, a < 18 ? `${a} ans — MINEUR` : `${a} ans`) : null,
                     dd.statut === "terminee" ? h("span", { class: "badge badge-vert" }, "Terminée")
