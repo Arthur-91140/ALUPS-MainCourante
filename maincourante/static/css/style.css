@@ -250,7 +250,7 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
 .input, .select, .textarea {
     width: 100%; padding: 0.65rem 0.8rem; min-height: 46px;
     border: 1.5px solid var(--g200); border-radius: var(--radius-sm);
-    font: 400 1rem 'Inter', sans-serif;   /* 16px : pas de zoom auto sur iOS */
+    font: 400 16px 'Inter', sans-serif;   /* 16 px (1rem vaut 15 px ici) : pas de zoom auto sur iOS */
     color: var(--g800); background: #fff; outline: none;
     transition: border-color 0.2s, box-shadow 0.2s; appearance: none; -webkit-appearance: none;
 }
@@ -542,6 +542,10 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
 .membre-nom { flex: 1; min-width: 0; font-weight: 600; }
 .membre-nom small { display: block; color: var(--g500); font-weight: 500; }
 .membre .select { width: auto; min-height: 38px; padding: 0.3rem 2rem 0.3rem 0.6rem; font-size: 0.85rem; }
+/* Safari iOS zoome sur une liste deroulante en dessous de 16 px */
+@supports (-webkit-touch-callout: none) {
+    .membre .select { font-size: 16px; }
+}
 .membre-reglages { display: flex; gap: 0.6rem; }
 .membre .btn-sig { padding: 0 0.25rem; }
 /* Ecran large : bouton Signer et signature de meme largeur, les listes
