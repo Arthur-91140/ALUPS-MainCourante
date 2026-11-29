@@ -43,6 +43,14 @@ tr.cliquable:hover { background: var(--blue-50); }
 .infos dt { color: var(--g500); font-weight: 600; }
 .infos dd { overflow-wrap: anywhere; }
 .infos .badge { white-space: normal; }
+/* Sur telephone, l'intitule au-dessus de la valeur : la valeur prend toute
+   la largeur au lieu d'une colonne etroite */
+@media (max-width: 520px) {
+    .infos { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .infos dt { font-size: 0.78rem; }
+    .infos dd { margin-bottom: 0.6rem; }
+    .infos dd:last-child { margin-bottom: 0; }
+}
 .multiligne { white-space: pre-line; }
 .code-admin { font: 800 1.4rem 'Inter', sans-serif; letter-spacing: 0.12em; color: var(--blue); white-space: nowrap; }
 
