@@ -740,6 +740,7 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
 .bloc-carte .ligne-titre, .bloc-carte .ligne-sous { display: block; }
 .bloc-carte { gap: 0.4rem; padding-right: 0.4rem; }
 .bloc-carte .btn-sm { padding: 0.35rem 0.5rem; }
+.ligne.outils .btn-sm { min-width: 36px; }
 /* Lignes a plusieurs boutons (blocs, bilans, bibliotheque) sur un petit
    telephone : le texte sur toute la largeur, les boutons en dessous, a
    droite, assez grands pour le doigt */
