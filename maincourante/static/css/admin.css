@@ -44,7 +44,7 @@ tr.cliquable:hover { background: var(--blue-50); }
 .infos dd { overflow-wrap: anywhere; }
 .infos .badge { white-space: normal; }
 .multiligne { white-space: pre-line; }
-.code-admin { font: 800 1.4rem 'Inter', sans-serif; letter-spacing: 0.12em; color: var(--blue); }
+.code-admin { font: 800 1.4rem 'Inter', sans-serif; letter-spacing: 0.12em; color: var(--blue); white-space: nowrap; }
 
 .synthese-6 { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 800px) { .synthese-6 { grid-template-columns: repeat(3, 1fr); } }
