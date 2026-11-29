@@ -132,6 +132,9 @@ button { font: inherit; color: inherit; }
     outline: none;
 }
 body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area-inset-bottom)); }
+/* Ecran a pied collant (intervention) : pas de bouton flottant a degager,
+   le pied se pose sur la navigation en bas de page au lieu de flotter */
+body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var(--haut-nav) + env(safe-area-inset-bottom)); }
 
 .chargement { display: flex; justify-content: center; padding: 4rem 0; font-size: 2rem; color: var(--g400); }
 .tourne { display: inline-block; animation: tourne 1s linear infinite; }
