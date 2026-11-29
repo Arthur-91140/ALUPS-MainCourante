@@ -219,7 +219,8 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
 .btn-ghost { background: transparent; color: var(--blue); }
 .btn-sm { min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: var(--radius-xs); }
 .btn-lg { min-height: 54px; font-size: 1rem; padding: 0.8rem 1.2rem; }
-.btn-bloc { width: 100%; }
+/* Libelle long sur un petit ecran : retour a la ligne plutot que deborder */
+.btn-bloc { width: 100%; white-space: normal; text-align: center; }
 .rangee-btn { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .rangee-btn > .btn { flex: 1; }
 
