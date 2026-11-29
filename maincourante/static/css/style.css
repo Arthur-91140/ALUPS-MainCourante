@@ -676,6 +676,20 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
     .fab { right: calc(50% - 380px + 1rem); }
 }
 
+/* Telephone en paysage : peu de hauteur. La barre du haut defile avec la
+   page, la navigation basse et le pied collant s'affinent : le formulaire
+   d'une intervention garde de la place entre les elements collants. */
+@media (max-height: 500px) {
+    :root { --haut-nav: 50px; }
+    .topbar { position: relative; }
+    .inter-entete { top: env(safe-area-inset-top); }
+    .bottomnav a { padding: 0.35rem 0 0.3rem; gap: 1px; }
+    .bottomnav a i { font-size: 1.15rem; }
+    .bottomnav .pastille { top: 2px; }
+    .pied-collant { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+    .pied-collant .btn-lg { min-height: 44px; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
