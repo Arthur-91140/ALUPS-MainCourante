@@ -240,7 +240,7 @@ async function bibliotheque(poste) {
         const filtrer = () => {
             const q = recherche.value.trim().toLowerCase();
             const trouves = modeles.filter((m) => !q || `${m.nom} ${m.champs.join(" ")}`.toLowerCase().includes(q));
-            vider(liste, trouves.length ? trouves.map((m) => h("div", { class: "ligne" },
+            vider(liste, trouves.length ? trouves.map((m) => h("div", { class: "ligne outils" },
                 h("div", { class: "ligne-corps" },
                     h("div", { class: "ligne-titre" }, m.nom),
                     h("div", { class: "ligne-sous" }, [m.auteur, new Date(m.cree_le).toLocaleDateString("fr-FR")].filter(Boolean).join(" · ")),
@@ -274,7 +274,7 @@ export async function vueBilans({ vue, signal, poste }) {
             h("p", { class: "muted mb" }, chef
                 ? "Composez les formulaires que vos équipiers rempliront à chaque intervention. Ils peuvent toujours choisir l'intervention vierge."
                 : "Bilans préparés par le chef de poste, proposés à chaque nouvelle intervention. Seul le chef peut les modifier."),
-            bilans.length ? h("div", { class: "liste mb" }, bilans.map((b, i) => h("div", { class: "ligne" },
+            bilans.length ? h("div", { class: "liste mb" }, bilans.map((b, i) => h("div", { class: "ligne outils" },
                 h("a", { class: "ligne-corps", href: `#/p/${poste.id}/bilans/${b.id}` },
                     h("div", { class: "ligne-titre" }, b.donnees.nom || "Bilan sans nom"),
                     h("div", { class: "ligne-sous" }, resume(b.donnees.blocs))),
@@ -466,7 +466,7 @@ export async function vueEditeurBilan({ vue, signal, poste, params }) {
     const rolesPris = (sauf) => new Set(blocs.filter((x) => x !== sauf).map((x) => x.role).filter(Boolean));
     const dessinerBlocs = () => {
         compteur.textContent = blocs.length;
-        vider(zone, blocs.length ? blocs.map((b, i) => h("div", { class: "ligne bloc-carte" + (b.type === "titre" ? " bloc-titre" : "") },
+        vider(zone, blocs.length ? blocs.map((b, i) => h("div", { class: "ligne bloc-carte outils" + (b.type === "titre" ? " bloc-titre" : "") },
             icone(TYPES[b.type].icone),
             h("div", { class: "ligne-corps", role: modifiable ? "button" : null, tabindex: modifiable ? 0 : null,
                 onclick: modifiable ? () => editerBloc(b, rolesPris(b), (nb) => { blocs[i] = nb; enregistrer(); }) : null },

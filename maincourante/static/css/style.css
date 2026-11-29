@@ -735,13 +735,14 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
 .bloc-carte .ligne-titre, .bloc-carte .ligne-sous { display: block; }
 .bloc-carte { gap: 0.4rem; padding-right: 0.4rem; }
 .bloc-carte .btn-sm { padding: 0.35rem 0.5rem; }
-/* Petit telephone : le libelle sur toute la largeur, les boutons monter,
-   descendre et supprimer en dessous, a droite, assez grands pour le doigt */
+/* Lignes a plusieurs boutons (blocs, bilans, bibliotheque) sur un petit
+   telephone : le texte sur toute la largeur, les boutons en dessous, a
+   droite, assez grands pour le doigt */
 @media (max-width: 420px) {
-    .bloc-carte { flex-wrap: wrap; row-gap: 0.2rem; }
-    .bloc-carte > .ligne-corps { flex: 1 1 calc(100% - 2rem); }
-    .bloc-carte > .btn:nth-child(3) { margin-left: auto; }
-    .bloc-carte .btn-sm { min-width: 42px; }
+    .ligne.outils { flex-wrap: wrap; row-gap: 0.2rem; }
+    .ligne.outils > .ligne-corps { flex: 1 1 calc(100% - 2rem); }
+    .ligne.outils > .ligne-corps + .btn { margin-left: auto; }
+    .ligne.outils .btn-sm { min-width: 42px; }
 }
 .bloc-carte.bloc-titre { background: var(--blue-50); }
 .preparation .rangee-btn > .btn { flex: 0 1 auto; }
