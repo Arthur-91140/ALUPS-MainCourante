@@ -90,10 +90,17 @@ button { font: inherit; color: inherit; }
 
 .topbar-titre {
     flex: 1; min-width: 0;
-    font-weight: 700; font-size: 0.92rem; color: var(--blue);
+    font-weight: 700; font-size: 0.92rem; color: var(--blue); line-height: 1.2;
+}
+/* Nom du poste sur deux lignes au besoin : la barre a la hauteur pour cela */
+.topbar-titre .nom {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden; overflow-wrap: anywhere;
+}
+.topbar-titre small {
+    display: block; font-weight: 500; font-size: 0.72rem; color: var(--g500);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.topbar-titre small { display: block; font-weight: 500; font-size: 0.72rem; color: var(--g500); }
 
 .topbar-burger {
     background: none; border: none; font-size: 1.6rem; color: var(--blue);
@@ -628,6 +635,8 @@ body.avec-nav .toast-container { bottom: calc(var(--haut-nav) + 5rem + env(safe-
     .fgrid.toujours { grid-template-columns: 1fr 1fr; }
     .synthese { grid-template-columns: repeat(2, 1fr); }
     .topbar-logo { height: 36px; }
+    /* Plus de place pour le nom du poste sur les petits telephones */
+    .topbar { gap: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
 }
 
 @media (min-width: 900px) {

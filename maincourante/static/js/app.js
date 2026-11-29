@@ -142,7 +142,7 @@ function afficherCadre(poste, route = "") {
 
 function majTitre(poste) {
     const d = poste.d;
-    vider(titre, d.manif_nature || "Poste sans nom",
+    vider(titre, h("span", { class: "nom" }, d.manif_nature || "Poste sans nom"),
         h("small", null, [dateFr(d.date), poste.moi.personne].filter(Boolean).join(" · ")));
 }
 
