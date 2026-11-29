@@ -9,6 +9,8 @@ import { identiteManquante } from "./intervention.js";
 import { champ, confirmer, dateFr, h, icone, nomComplet, toast, vider } from "./ui.js";
 
 export async function vueValidation({ vue, signal, poste }) {
+    // Navigation retablie des que l'on quitte l'ecran (« Mes postes »...)
+    signal.addEventListener("abort", () => document.body.classList.remove("sans-navigation"));
     if (!poste.estChef) {
         vider(vue, h("div", { class: "alert alert-info" }, icone("info-circle"), "Seul le chef de poste peut valider la main courante."));
         return;
@@ -30,7 +32,12 @@ export async function vueValidation({ vue, signal, poste }) {
         h("div", { class: "etapes" }, etapes.map((_, i) => h("span", { class: i < index ? "faite" : i === index ? "active" : "" }))),
         contenu);
 
-    const afficher = () => ({ verif, heures, presence, chef, organisateur })[etapes[index]]();
+    const afficher = () => {
+        // Ecran tendu a l'organisateur : ni navigation ni menu vers la main
+        // courante (le bouton retour reste pour le chef de poste)
+        document.body.classList.toggle("sans-navigation", etapes[index] === "organisateur");
+        ({ verif, heures, presence, chef, organisateur })[etapes[index]]();
+    };
     const suivant = () => { index += 1; afficher(); window.scrollTo(0, 0); };
 
     function verif() {
@@ -179,6 +186,9 @@ export async function vueValidation({ vue, signal, poste }) {
 }
 
 function ecranFini(vue, poste) {
+    // L'organisateur peut encore tenir le telephone : pas de navigation vers
+    // la main courante, on sort par « Mes postes »
+    document.body.classList.add("sans-navigation");
     const envoye = poste.p.statut === "validee";
     vider(vue, h("div", { class: "section verrou" },
         icone(envoye ? "patch-check-fill" : "hourglass-split"),

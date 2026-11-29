@@ -536,6 +536,13 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
 /* Lien « Corriger » dans le texte : zone de toucher agrandie sans bouger la ligne */
 .verif a { padding: 0.5rem 0.25rem; font-weight: 600; }
 
+/* Ecran tendu a l'organisateur (et ecran de fin) : il ne voit que la
+   synthese, sans navigation ni menu vers la main courante (victimes) */
+body.sans-navigation .bottomnav, body.sans-navigation .topbar-burger { display: none; }
+body.sans-navigation .topbar-marque { pointer-events: none; }
+body.avec-nav.sans-navigation .vue { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+body.avec-nav.sans-navigation .toast-container { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+
 .organisateur-synthese { font-size: 1rem; }
 .organisateur-synthese .synthese-case b { font-size: 1.6rem; }
 
