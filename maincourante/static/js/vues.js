@@ -381,9 +381,9 @@ export async function vueEquipe({ vue, signal, poste }) {
             equipe.addEventListener("change", () => poste.maj("membre", m.id, { equipe: equipe.value }));
             return h("div", { class: "membre" },
                 h("div", { class: "membre-nom" }, nomComplet(md), h("small", null, md.qualification || "")),
-                fonction, equipe,
+                h("div", { class: "membre-reglages" }, fonction, equipe),
                 numerique ? (md.signature
-                    ? h("button", { type: "button", class: "btn btn-ghost btn-sm", title: "Signé", onclick: () => !poste.verrouille && signerPresence(poste, m) },
+                    ? h("button", { type: "button", class: "btn btn-ghost btn-sm btn-sig", title: "Signé", onclick: () => !poste.verrouille && signerPresence(poste, m) },
                         apercuSignature(md.signature))
                     : h("button", { type: "button", class: "btn btn-outline btn-sm", "data-c": "blue", disabled: poste.verrouille,
                         title: "Faire signer la feuille de présence", onclick: () => signerPresence(poste, m) },

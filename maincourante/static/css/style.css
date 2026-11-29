@@ -517,11 +517,16 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
 .membre-nom { flex: 1; min-width: 0; font-weight: 600; }
 .membre-nom small { display: block; color: var(--g500); font-weight: 500; }
 .membre .select { width: auto; min-height: 38px; padding: 0.3rem 2rem 0.3rem 0.6rem; font-size: 0.85rem; }
-/* Sur telephone : le nom sur sa ligne, les reglages en dessous */
+.membre-reglages { display: flex; gap: 0.6rem; }
+.membre .btn-sig { padding: 0 0.25rem; }
+/* Sur telephone : le nom, la signature et le retrait sur une ligne, la
+   fonction et l'equipe sur toute la largeur en dessous */
 @media (max-width: 600px) {
     .membre { flex-wrap: wrap; row-gap: 0.45rem; }
-    .membre-nom { flex: 1 1 100%; }
-    .membre .select:first-of-type { flex: 1 1 0; min-width: 0; }
+    .membre-nom { flex: 1 1 0; }
+    .membre-reglages { order: 1; flex: 1 1 100%; }
+    .membre-reglages .select:first-child { flex: 1 1 0; min-width: 0; }
+    .membre .sig-apercu { width: 72px; height: 34px; }
     .masque-mobile { display: none; }
 }
 
