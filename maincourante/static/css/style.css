@@ -457,7 +457,8 @@ body.avec-nav .vue { padding-bottom: calc(var(--haut-nav) + 6rem + env(safe-area
     animation: monte 0.25s var(--ease);
 }
 .feuille-titre { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.05rem; margin-bottom: 1rem; }
-.feuille-titre .fermer { margin-left: auto; border: none; background: var(--g100); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; }
+.feuille-titre > span { min-width: 0; overflow-wrap: anywhere; }
+.feuille-titre .fermer { margin-left: auto; border: none; background: var(--g100); border-radius: 50%; width: 36px; height: 36px; flex-shrink: 0; cursor: pointer; }
 @keyframes fondu { from { opacity: 0; } }
 @keyframes monte { from { transform: translateY(40px); opacity: 0.5; } }
 @media (min-width: 700px) {
