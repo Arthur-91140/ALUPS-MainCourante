@@ -479,7 +479,12 @@ body.avec-nav .vue:has(> .pied-collant:not([hidden])) { padding-bottom: calc(var
     padding: 1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom));
     animation: monte 0.25s var(--ease);
 }
-.feuille-titre { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.05rem; margin-bottom: 1rem; }
+/* Titre collant : le bouton de fermeture reste visible dans une longue liste */
+.feuille-titre {
+    display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.05rem;
+    position: sticky; top: -1.1rem; z-index: 2; background: #fff;
+    margin: -1.1rem 0 0.6rem; padding: 1.1rem 0 0.4rem;
+}
 .feuille-titre > span { min-width: 0; overflow-wrap: anywhere; }
 .feuille-titre .fermer { margin-left: auto; border: none; background: var(--g100); border-radius: 50%; width: 36px; height: 36px; flex-shrink: 0; cursor: pointer; }
 @keyframes fondu { from { opacity: 0; } }
