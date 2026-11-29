@@ -193,7 +193,7 @@ export async function vuePosteAccueil({ vue, signal, poste }) {
                 h("div", { class: "fsec" }, icone("signpost-split"), "Maraudes en cours"),
                 h("div", { class: "liste" }, maraudes.map((m) => h("div", { class: "ligne" },
                     h("div", { class: "ligne-corps", onclick: () => editerEvenement(poste, m.id) },
-                        h("div", { class: "ligne-titre" }, (m.donnees.secouristes || []).join(", ") || "Maraude"),
+                        h("div", { class: "ligne-titre complet" }, (m.donnees.secouristes || []).join(", ") || "Maraude"),
                         h("div", { class: "ligne-sous" }, `Partie à ${heureCourte(m.donnees.h_debut)} · depuis ${dureeDepuis(m.donnees.h_debut)}`)),
                     !poste.verrouille ? h("button", { type: "button", class: "btn btn-green btn-sm", onclick: async () => {
                         await poste.maj("evenement", m.id, { h_fin: maintenantLocal() });
