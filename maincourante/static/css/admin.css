@@ -69,6 +69,14 @@ details.section[open] > summary { margin-bottom: 0.8rem; }
     .admin-nav span { display: none; }
     .topbar-tag { display: none; }
 }
+/* Titre vide dans l'administration : la place va aux boutons, qui tiennent
+   encore sur les plus petits telephones */
+.admin .topbar-titre { display: none; }
+.admin-nav { margin-left: auto; }
+@media (max-width: 400px) {
+    .admin-nav { gap: 0.3rem; }
+    .admin-nav .btn-sm { padding-left: 0.55rem; padding-right: 0.55rem; }
+}
 
 /* ── Bibliotheque des bilans ───────────────────────── */
 .bilan-admin-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.6rem; }
